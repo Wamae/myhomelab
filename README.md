@@ -31,6 +31,7 @@ running my storage, monitoring, dev tooling and infrastructure automation. 🚀
   - [🏡 Homepage](#-homepage--the-front-door)
   - [📊 Grafana](#-grafana--the-pretty-graphs)
   - [🔥 Prometheus](#-prometheus--the-nosy-neighbour)
+  - [🚫 Pi-hole](#-pi-hole--the-ad-shredder)
   - [💾 TrueNAS](#-truenas--the-vault)
   - [🦊 GitLab](#-gitlab--the-code-forge)
   - [🏗️ OpenTofu](#️-opentofu--infrastructure-as-code)
@@ -77,7 +78,7 @@ graph TD
     subgraph CLUSTER["🧊 3-Node Cluster"]
         N1["🖥️ node-01 — HP Mini<br/>💾 NAS + SMB<br/>Bulk storage"]
         N2["🖥️ node-02 — HP Mini<br/>🚀 Service host<br/>Homepage · Grafana · Prometheus<br/>TrueNAS · GitLab · OpenTofu"]
-        N3["🍓 node-03 — Raspberry Pi<br/>🗳️ Quorum / witness only"]
+        N3["🍓 node-03 — Raspberry Pi<br/>🗳️ Quorum / witness<br/>🚫 Pi-hole — LAN-wide DNS"]
     end
 
     subgraph BACKUP["🛟 Backup Targets"]
@@ -88,6 +89,7 @@ graph TD
     R --> N1
     R --> N2
     R --> N3
+    R -.->|"DHCP hands out node-03 as DNS"| N3
 
     N1 <-->|"cluster heartbeat"| N2
     N2 <-->|"cluster heartbeat"| N3
@@ -109,7 +111,7 @@ Fill this in once addressing is final — future you will thank present you. �
 | --- | --- | --- | --- | --- |
 | 🖥️ Mini #1 | `node-01` | `10.0.0.x` | NAS / SMB | _TBD_ |
 | 🖥️ Mini #2 | `node-02` | `10.0.0.x` | Services | _TBD_ |
-| 🍓 Pi | `node-03` | `10.0.0.x` | Quorum | _TBD_ |
+| 🍓 Pi | `node-03` | `10.0.0.x` | Quorum + DNS 🚫 | _TBD_ |
 | 🪄 VIP | `lab.home` | `10.0.0.x` | Floating IP | _TBD_ |
 
 ---
@@ -184,13 +186,19 @@ Where the fun lives. Every service below runs here.
 
 ### 🍓 Node 3 — The Raspberry Pi 🗳️
 
-The tiebreaker. Small, quiet, and quietly essential.
+The tiebreaker *and* the doorman. Small, quiet, and doing more work than its
+size suggests.
 
 - 🗳️ Provides **quorum** so 2-node splits don't deadlock the cluster
-- 🚫 Runs no user workloads by design
+- 🚫 Runs **Pi-hole** as the DNS resolver + ad blocker for the whole house
+- 🪶 Deliberately kept light — quorum and DNS, nothing heavy
 - 🔋 Sips power, stays online, keeps the peace ☮️
 
-> 📝 **Reserved** — cluster join notes and quorum config.
+> [!IMPORTANT]
+> This little board decides both **cluster quorum** and **whether the internet
+> works**. Treat its uptime as sacred. 🙏
+
+> 📝 **Reserved** — cluster join notes, quorum config and Pi-hole host setup.
 
 ---
 
@@ -203,6 +211,7 @@ Everything below runs on **Node 2** unless stated otherwise.
 | [Homepage](#-homepage--the-front-door) | Landing page for the whole lab | 🏡 |
 | [Grafana](#-grafana--the-pretty-graphs) | Dashboards for node resources | 📊 |
 | [Prometheus](#-prometheus--the-nosy-neighbour) | Metrics scraping + alerting | 🔥 |
+| [Pi-hole](#-pi-hole--the-ad-shredder) | LAN-wide DNS + ad blocking 🍓 `node-03` | 🚫 |
 | [TrueNAS](#-truenas--the-vault) | Volume management + backups | 💾 |
 | [GitLab](#-gitlab--the-code-forge) | Source control + CI/CD | 🦊 |
 | [OpenTofu](#️-opentofu--infrastructure-as-code) | Infrastructure as Code | 🏗️ |
@@ -285,6 +294,43 @@ Grafana gets the credit; Prometheus does the work.
 
 > 📝 **Reserved for Prometheus** — scrape configs, recording rules, alert rule
 > catalogue and Alertmanager receivers.
+
+---
+
+### 🚫 Pi-hole — the ad shredder
+
+<img src="https://placehold.co/1200x400/1a1b26/f7768e?text=%F0%9F%9A%AB+Pi-hole+Query+Dashboard" alt="Pi-hole query dashboard" width="100%">
+
+The one service that lives on the **Raspberry Pi** 🍓. Network-wide DNS
+filtering, so every device on the LAN gets ad and tracker blocking for free —
+no client software, no per-device config, no arguing with anyone about
+installing a browser extension. 🧼
+
+**Why it's here**
+
+- 🛡️ Blocks ads, trackers and malware domains for the *entire* house
+- 📺 Covers devices that can't run a blocker — TVs, phones, IoT gadgets
+- 🏷️ Local DNS records, so it's `grafana.home` instead of `10.0.0.x:3000`
+- 👀 Query logs that are *very* good at exposing chatty devices
+- 🪶 Tiny footprint — exactly what the quorum node can afford to spare
+
+> [!WARNING]
+> Pi-hole is a **single point of failure for the whole house**. If the Pi goes
+> down, everything loses DNS and the family notices in roughly 40 seconds. ⏱️
+> Hand out a secondary resolver via DHCP, or run a second instance — see the
+> [Roadmap](#️-roadmap).
+
+| Detail | Value |
+| --- | --- |
+| 🌐 URL | _TBD_ |
+| 🍓 Node | `node-03` (the Pi) |
+| 🔀 Upstream DNS | _TBD_ |
+| 🚦 Blocklists | _TBD_ |
+| 🏷️ Local DNS records | _TBD_ |
+| 📦 Deployment | _TBD_ |
+
+> 📝 **Reserved for Pi-hole** — blocklist sources, whitelist exceptions,
+> DHCP-vs-router DNS handoff, local DNS/CNAME records and the failover plan.
 
 ---
 
@@ -454,6 +500,7 @@ The stuff you only remember you needed at the worst possible time. 😬
 | Situation | Playbook |
 | --- | --- |
 | 🔌 A node went down | Check quorum first, then power/network, then logs |
+| 🚫 "The internet is down" | Check the Pi — it's Pi-hole/DNS more often than not |
 | 🚨 Alert fired | Grafana → Prometheus → node logs, in that order |
 | 💽 Disk filling up | Snapshots are usually the culprit 📸 |
 | 🔄 Planned maintenance | Drain the node, patch, reboot, verify quorum ✅ |
@@ -471,6 +518,7 @@ The stuff you only remember you needed at the worst possible time. 😬
 - [ ] 🧪 Run and document a full restore drill
 - [ ] 🔐 Centralise secrets management
 - [ ] 🌐 Sort out proper DNS + TLS for every service
+- [ ] 🚫 Add a secondary DNS resolver so Pi-hole isn't a single point of failure
 - [ ] 📖 Turn the "Reserved" sections into real runbooks
 - [ ] 🤖 Automate node provisioning end-to-end with OpenTofu
 

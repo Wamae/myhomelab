@@ -148,16 +148,16 @@ Both Proxmox nodes are the same machine: an **HP ProDesk 600 G3 Desktop Mini**.
 
 ### 🍓 Raspberry Pi Requirements
 
-> 📝 **Section reserved** — Pi model, storage and power details go here.
-
 | Spec | Requirement | Mine | Notes |
 | --- | --- | --- | --- |
-| 🍓 Model | _TBD_ | _TBD_ | |
-| 🎛️ RAM | _TBD_ | _TBD_ | |
-| 💾 Storage | _TBD_ | _TBD_ | SD cards die — consider USB SSD 💀 |
-| 🔌 PSU | _TBD_ | _TBD_ | Undervoltage = mystery reboots ⚡ |
-| ❄️ Cooling | _TBD_ | _TBD_ | |
-| 🖧 Network | _TBD_ | _TBD_ | Wired only for quorum 🔗 |
+| 🍓 Model | Pi 4 or newer | Raspberry Pi 5 Model B, Rev 1.0 | |
+| 🧠 CPU | 4 cores | Broadcom BCM2712, 4 cores, 2.4 GHz | aarch64 |
+| 🎛️ RAM | 4 GB | 8 GB | Plenty for WireGuard, Pi-hole and the quorum vote |
+| 💾 Storage | Reliable, not a worn SD | ~57 GiB, ext4 | Type (SD card or SSD) _TBD_. SD cards die, consider USB SSD 💀 |
+| 💿 OS | Current Debian | Debian GNU/Linux 13 (trixie), kernel 6.12 (rpt-rpi-2712) | |
+| 🔌 PSU | Official 27 W | _TBD_ | Undervoltage = mystery reboots ⚡ |
+| ❄️ Cooling | Active or good passive | _TBD_ | |
+| 🖧 Network | Wired only | Wired gigabit (eth0) | Wired only for quorum 🔗 |
 
 > [!TIP]
 > The quorum node's only job is to **be reachable**. Give it wired ethernet, a

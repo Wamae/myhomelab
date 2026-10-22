@@ -1,0 +1,11 @@
+# Real, sensitive lab details live here and are never committed.
+# Copy docs/private-details.example.md to private/lab-details.md and fill it in.
+private/
+
+# Local secrets and keys
+*.key
+*.pem
+*.age
+.env
+.env.*
+!.env.example

@@ -122,17 +122,19 @@ Fill this in once addressing is final — future you will thank present you. �
 
 ### 🖥️ Mini PC Requirements
 
-> 📝 **Section reserved** — drop the real specs for both HP minis here.
+Both Proxmox nodes are the same machine: an **HP ProDesk 600 G3 Desktop Mini**.
 
 | Spec | Minimum | What I actually run | Notes |
 | --- | --- | --- | --- |
-| 🧠 CPU | _TBD_ | _TBD_ | |
-| 🎛️ RAM | _TBD_ | _TBD_ | |
-| 💽 Boot disk | _TBD_ | _TBD_ | |
-| 🗄️ Data disks | _TBD_ | _TBD_ | |
-| 🔌 NIC | _TBD_ | _TBD_ | |
+| 🧩 Model | _TBD_ | HP ProDesk 600 G3 DM (x2) | Identical on both nodes |
+| 🧠 CPU | 4 cores | Intel Core i5-6500T, 4 cores, up to 3.1 GHz | 35 W class, 6th gen |
+| 🎛️ RAM | 8 GB | 8 GB (7.6 GiB usable) | Tight. Supports up to 32 GB DDR4 SODIMM |
+| 💽 Boot disk | _TBD_ | ~94 GB, ext4 | Proxmox VE 9.2 on kernel 7.0 |
+| 🗄️ Data disks | _TBD_ | Second disk on each node, size _TBD_ | ZFS for VMs and media |
+| 🎮 GPU | _none needed_ | Intel HD Graphics 530 (integrated) | No discrete GPU, CPU-only rendering |
+| 🔌 NIC | Wired gigabit | _TBD_ | Wired only, needed for Wake-on-LAN |
 | ⚡ Power draw | _TBD_ | _TBD_ | |
-| 🖧 BIOS / IPMI | _TBD_ | _TBD_ | |
+| 🖧 BIOS / IPMI | Wake-on-LAN | _TBD_ | Intel AMT/vPro deliberately not used |
 
 <details>
 <summary>💡 Things worth checking before you buy 🛒</summary>

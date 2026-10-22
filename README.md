@@ -43,6 +43,8 @@ running my storage, monitoring, dev tooling and infrastructure automation. 🚀
 
 ---
 
+---
+
 ## 🌍 Introduction
 
 This repo documents my homelab: what runs where, why it's built this way, and

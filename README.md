@@ -546,6 +546,8 @@ The stuff you only remember you needed at the worst possible time. 😬
 - [ ] 🔐 Centralise secrets management
 - [ ] 🌐 Sort out proper DNS + TLS for every service
 - [ ] 🚫 Add a secondary DNS resolver so Pi-hole isn't a single point of failure
+- [ ] 🔌 Get both Proxmox PCs to gigabit: their link partners only offer 100 Mb/s (no line errors). Try a
+  known-good Cat5e/Cat6 cable, then another port; long runs between rooms are a likely cause. Needs hands on site
 - [ ] 📖 Turn the "Reserved" sections into real runbooks
 - [ ] 🤖 Automate node provisioning end-to-end with OpenTofu
 

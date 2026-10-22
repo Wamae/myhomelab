@@ -129,12 +129,12 @@ Both Proxmox nodes are the same machine: an **HP ProDesk 600 G3 Desktop Mini**.
 | 🧩 Model | _TBD_ | HP ProDesk 600 G3 DM (x2) | Identical on both nodes |
 | 🧠 CPU | 4 cores | Intel Core i5-6500T, 4 cores, up to 3.1 GHz | 35 W class, 6th gen |
 | 🎛️ RAM | 8 GB | 8 GB (7.6 GiB usable) | Tight. Supports up to 32 GB DDR4 SODIMM |
-| 💽 Boot disk | _TBD_ | ~94 GB, ext4 | Proxmox VE 9.2 on kernel 7.0 |
-| 🗄️ Data disks | _TBD_ | Second disk on each node, size _TBD_ | ZFS for VMs and media |
+| 💽 Boot disk | _TBD_ | 500 GB 2.5" HDD (spinning), LVM: 96 GB root, 8 GB swap, ~338 GB LVM-thin | Proxmox VE 9.2 on kernel 7.0 |
+| 🗄️ Data disks | _TBD_ | None, single disk per node | No second disk found in the audit; ZFS plan under review |
 | 🎮 GPU | _none needed_ | Intel HD Graphics 530 (integrated) | No discrete GPU, CPU-only rendering |
-| 🔌 NIC | Wired gigabit | _TBD_ | Wired only, needed for Wake-on-LAN |
+| 🔌 NIC | Wired gigabit | Onboard Intel (e1000e driver), gigabit capable | Currently links at only 100 Mb/s, check cable and switch port |
 | ⚡ Power draw | _TBD_ | _TBD_ | |
-| 🖧 BIOS / IPMI | Wake-on-LAN | _TBD_ | Intel AMT/vPro deliberately not used |
+| 🖧 BIOS / IPMI | Wake-on-LAN | Wake-on-LAN (magic packet) enabled in the OS | Wake from full power-off not yet tested. Intel AMT/vPro deliberately not used |
 
 <details>
 <summary>💡 Things worth checking before you buy 🛒</summary>
@@ -153,7 +153,8 @@ Both Proxmox nodes are the same machine: an **HP ProDesk 600 G3 Desktop Mini**.
 | 🍓 Model | Pi 4 or newer | Raspberry Pi 5 Model B, Rev 1.0 | |
 | 🧠 CPU | 4 cores | Broadcom BCM2712, 4 cores, 2.4 GHz | aarch64 |
 | 🎛️ RAM | 4 GB | 8 GB | Plenty for WireGuard, Pi-hole and the quorum vote |
-| 💾 Storage | Reliable, not a worn SD | ~57 GiB, ext4 | Type (SD card or SSD) _TBD_. SD cards die, consider USB SSD 💀 |
+| 💾 Storage | Reliable, not a worn SD | 64 GB microSD, ext4 | SD cards die, consider USB SSD 💀 |
+| 🔌 Power health | No undervoltage | 5.16 V, no throttling recorded | Checked with `vcgencmd` |
 | 💿 OS | Current Debian | Debian GNU/Linux 13 (trixie), kernel 6.12 (rpt-rpi-2712) | |
 | 🔌 PSU | Official 27 W | _TBD_ | Undervoltage = mystery reboots ⚡ |
 | ❄️ Cooling | Active or good passive | _TBD_ | |

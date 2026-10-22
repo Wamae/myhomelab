@@ -111,9 +111,9 @@ Fill this in once addressing is final — future you will thank present you. �
 
 | Node | Hostname | IP | Role | Notes |
 | --- | --- | --- | --- | --- |
-| 🖥️ Mini #1 | `node-01` | `10.0.0.x` | NAS / SMB | _TBD_ |
-| 🖥️ Mini #2 | `node-02` | `10.0.0.x` | Services | _TBD_ |
-| 🍓 Pi | `node-03` | `10.0.0.x` | Quorum + DNS 🚫 | _TBD_ |
+| 🖥️ Mini #1 | `node-01.home.arpa` | `192.168.X.X` | NAS / SMB | Proxmox cluster `homebase`, node ID 1 |
+| 🖥️ Mini #2 | `node-02.home.arpa` | `192.168.X.X` | Services | Proxmox cluster `homebase`, node ID 2 |
+| 🍓 Pi | `node-03` | `192.168.X.X` | Quorum + DNS 🚫 | QDevice (corosync-qnetd). OS hostname still `raspberrypi`; `node-03` is the name in the nodes' hosts files |
 | 🪄 VIP | `lab.home` | `10.0.0.x` | Floating IP | _TBD_ |
 
 ---
@@ -130,7 +130,7 @@ Both Proxmox nodes are the same machine: an **HP ProDesk 600 G3 Desktop Mini**.
 | 🧠 CPU | 4 cores | Intel Core i5-6500T, 4 cores, up to 3.1 GHz | 35 W class, 6th gen |
 | 🎛️ RAM | 8 GB | 8 GB (7.6 GiB usable) | Tight. Supports up to 32 GB DDR4 SODIMM |
 | 💽 Boot disk | _TBD_ | 500 GB 2.5" HDD (spinning), LVM: 96 GB root, 8 GB swap, ~338 GB LVM-thin | Proxmox VE 9.2 on kernel 7.0 |
-| 🗄️ Data disks | _TBD_ | None, single disk per node | No second disk found in the audit; ZFS plan under review |
+| 🗄️ Data disks | _TBD_ | None, single disk per node | ZFS pool `tank` (338 GB) on an LVM volume in place of the stock LVM-thin pool. Storage `local-zfs` |
 | 🎮 GPU | _none needed_ | Intel HD Graphics 530 (integrated) | No discrete GPU, CPU-only rendering |
 | 🔌 NIC | Wired gigabit | Onboard Intel (e1000e driver), gigabit capable | Currently links at only 100 Mb/s, check cable and switch port |
 | ⚡ Power draw | _TBD_ | _TBD_ | |
@@ -203,7 +203,29 @@ size suggests.
 > This little board decides both **cluster quorum** and **whether the internet
 > works**. Treat its uptime as sacred. 🙏
 
-> 📝 **Reserved** — cluster join notes, quorum config and Pi-hole host setup.
+**Cluster and quorum** (set up 2026-10-22)
+
+- Cluster `homebase`: `node-01` and `node-02` (one vote each) plus the Pi as QDevice (one vote).
+  3 votes expected, 2 needed, so either PC can go down and the cluster stays quorate.
+- Check it with `pvecm status` on either node: look for `Flags: Quorate Qdevice`.
+- The Pi runs `corosync-qnetd`; both nodes run `corosync-qdevice`. node-01's root key is
+  authorized for root on the Pi, which `pvecm qdevice` needs to manage the device.
+
+**Storage on each Proxmox node**
+
+- Stock install was ext4 on LVM with an empty LVM-thin pool. That pool was replaced by an LVM
+  volume `pve/zfsdata` holding ZFS pool `tank` (lz4, ashift 12), so storage replication works.
+- ZFS ARC capped at 1 GiB (`/etc/modprobe.d/zfs.conf`) to leave RAM for guests.
+- A systemd drop-in (`lvm-first.conf` on `zfs-import-cache` and `zfs-import-scan`) activates
+  `pve/zfsdata` before ZFS imports the pool at boot. Verified with a reboot.
+
+**SSH access**
+
+- On Proxmox, root's `authorized_keys` is shared by the whole cluster. Per-device admin keys
+  live in a node-local `/root/.ssh/authorized_keys.local`, enabled by
+  `/etc/ssh/sshd_config.d/10-local-keys.conf`, so one key opens one node only.
+
+> 📝 **Reserved** — Pi-hole host setup.
 
 ---
 

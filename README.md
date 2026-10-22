@@ -155,7 +155,7 @@ Both Proxmox nodes are the same machine: an **HP ProDesk 600 G3 Desktop Mini**.
 | 🎛️ RAM | 4 GB | 8 GB | Plenty for WireGuard, Pi-hole and the quorum vote |
 | 💾 Storage | Reliable, not a worn SD | 64 GB microSD, ext4 | SD cards die, consider USB SSD 💀 |
 | 🔌 Power health | No undervoltage | 5.16 V, no throttling recorded | Checked with `vcgencmd` |
-| 💿 OS | Current Debian | Debian GNU/Linux 13 (trixie), kernel 6.12 (rpt-rpi-2712) | |
+| 💿 OS | Current Debian | Debian GNU/Linux 13 (trixie), kernel 6.18 (rpt-rpi-2712) | |
 | 🔌 PSU | Official 27 W | _TBD_ | Undervoltage = mystery reboots ⚡ |
 | ❄️ Cooling | Active or good passive | _TBD_ | |
 | 🖧 Network | Wired only | Wired gigabit (eth0) | Wired only for quorum 🔗 |

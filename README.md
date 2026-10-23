@@ -349,15 +349,27 @@ installing a browser extension. 🧼
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | _TBD_ |
+| 🌐 URL | `http://192.168.X.X/admin` |
 | 🍓 Node | `node-03` (the Pi) |
-| 🔀 Upstream DNS | _TBD_ |
-| 🚦 Blocklists | _TBD_ |
+| 🔀 Upstream DNS | Cloudflare (`1.1.1.1`, `1.0.0.1`, IPv4 and IPv6) |
+| 🚦 Blocklists | 62 enabled blocklists, about 3.6 million unique domains |
 | 🏷️ Local DNS records | _TBD_ |
-| 📦 Deployment | _TBD_ |
+| 📦 Deployment | Native install (Pi-hole v6), not a container |
+| 🏠 DHCP | Pi-hole is the LAN's DHCP server (gateway `192.168.X.X`) |
 
-> 📝 **Reserved for Pi-hole** — blocklist sources, whitelist exceptions,
-> DHCP-vs-router DNS handoff, local DNS/CNAME records and the failover plan.
+**Blocklist clean-up (2026-10-23).** In Pi-hole v6 every list is either *block* or *allow*, and allow wins.
+42 blocklists had been added as *allow*, which unblocked about 1.37 million ad, tracker, phishing and
+malware domains. They are now disabled (39 were duplicates of existing blocklists, 3 were broken
+entries); the one without a twin was switched to *block*. The Kowabit list was disabled because it
+blocks `youtube.com` and `bbc.co.uk`. Nothing was deleted, every changed list carries a `[claude …]`
+comment, and the database before the change is saved on the Pi as `gravity.db.claude-bak-*`.
+
+> [!TIP]
+> When adding a list in the Pi-hole web UI, use **Lists → Add blocklist**. Adding it on the allow side
+> turns an ad list into an "unblock these ads" list.
+
+> 📝 **Reserved for Pi-hole** — whitelist exceptions, local DNS/CNAME records, shrinking the DHCP range
+> so it excludes the static node addresses, and the failover plan.
 
 ---
 

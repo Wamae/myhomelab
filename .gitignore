@@ -9,3 +9,7 @@ private/
 .env
 .env.*
 !.env.example
+
+# Secrets and keys that live only on the servers
+services/**/secrets/
+services/**/remediator-keys/

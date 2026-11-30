@@ -1,0 +1,29 @@
+#!/bin/sh
+# Forced SSH command for the remediator's key (installed as /usr/local/sbin/lab-remediate).
+# Runs ONLY "restart-unit <unit>" or "restart-container <name>" for names listed in
+# /etc/lab-remediate.conf on this host. Everything else is refused and logged.
+set -eu
+ALLOWED_UNITS=""
+ALLOWED_CONTAINERS=""
+. /etc/lab-remediate.conf
+
+deny() { logger -t lab-remediate "denied: ${SSH_ORIGINAL_COMMAND:-<none>}"; echo "denied"; exit 2; }
+
+# shellcheck disable=SC2086
+set -- ${SSH_ORIGINAL_COMMAND:-}
+[ "$#" -eq 2 ] || deny
+action=$1 target=$2
+
+case "$action" in
+  restart-unit)
+    case " $ALLOWED_UNITS " in *" $target "*) ;; *) deny ;; esac
+    systemctl restart "$target.service"
+    ;;
+  restart-container)
+    case " $ALLOWED_CONTAINERS " in *" $target "*) ;; *) deny ;; esac
+    docker restart "$target" >/dev/null
+    ;;
+  *) deny ;;
+esac
+logger -t lab-remediate "ok: $action $target"
+echo "ok: $action $target"

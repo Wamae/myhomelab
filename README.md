@@ -332,9 +332,45 @@ Grafana gets the credit; Prometheus does the work.
 | 🎯 Scrape targets | `node_exporter` (Debian package) on `node-01`, `node-02`, `node-03`; Proxmox API via pve-exporter |
 | 🔐 Proxmox access | Read-only token `prometheus@pve!exporter` (role `PVEAuditor`), secret only in the container's `.env` |
 | ⏳ Retention | 30 days or 8 GB, whichever comes first; scrape every 30 s |
-| 📬 Alert routing | _TBD_ (Alertmanager is the next M4 slice) |
+| 📬 Alert routing | Alertmanager `v0.35.1` → Telegram bot, plus the remediator for self-healing alerts |
+| 🔭 Probes | blackbox_exporter `v0.29.1`: SSH reachability of every device, Pi-hole DNS answers, container web endpoints |
 
-> 📝 **Reserved for Prometheus** — recording rules, alert rule catalogue and Alertmanager receivers.
+#### 🚨 Alerting and self-healing
+
+```
+Prometheus rules ──► Alertmanager ─┬─► Telegram (every alert, firing and resolved)
+                                   └─► remediator ── SSH, forced command ──► whitelisted restart
+```
+
+| Alert | Fires when | What happens |
+| --- | --- | --- |
+| `ServiceDown` | `pihole-FTL` or `wg-quick@wg0` not active for 1 min | 🔧 auto-restart on the Pi |
+| `NodeExporterDown` | a host's `node_exporter` silent for 2 min | 🔧 auto-restart on that host |
+| `ContainerDown` | Homepage or Grafana web endpoint failing for 1 min | 🔧 `docker restart` of that container |
+| `PveExporterDown` | Proxmox metrics missing for 2 min | 🔧 `docker restart pve-exporter` |
+| `HostUnreachable` | a device doesn't answer on SSH for 3 min | notify (suppresses the service alerts for that host) |
+| `ProxmoxNodeOffline`, `PiholeDnsFailing`, `ZfsPoolNotOnline` | as named | notify |
+| `DiskSpaceLow` / `DiskSpaceCritical` | under 15 % / 5 % free | notify (no automatic clean-up, owner decision) |
+| `MemoryLow`, `HighTemperature` | under 10 % free / over 80 °C | notify |
+
+**Guard rails.** The remediator (a small Python service with no published port) may only run the
+restarts listed in `remediator.py`, at most 3 per target per hour. Its SSH key is locked on every
+host to the forced command `/usr/local/sbin/lab-remediate` and to the monitoring container's
+address, and that script only accepts names from the host's `/etc/lab-remediate.conf`
+(templates in [`services/monitoring/remediator/hosts/`](services/monitoring/remediator/hosts/)).
+Every attempt is logged with `logger -t lab-remediate` on the target host:
+`journalctl -t lab-remediate`.
+
+**Telegram.** The bot token lives only in `/opt/monitoring/secrets/telegram_token` (mode 400) and
+the chat ID in `.env`; `alertmanager/alertmanager.yml.tmpl` becomes `alertmanager.yml` on deploy
+with the chat ID filled in.
+
+**Watchdogs.** The Pi's hardware watchdog is on (`RuntimeWatchdogSec=1min`, Raspberry Pi OS
+default), so a hung Pi reboots itself. Docker restart policies bring back crashed containers. The
+Proxmox nodes' watchdog (`watchdog-mux`) arms when HA resources exist (M2).
+
+> 📝 **Reserved for Prometheus** — recording rules and an off-box "dead man's switch" for when the
+> monitoring container itself is down.
 
 ---
 

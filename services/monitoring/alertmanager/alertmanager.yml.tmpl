@@ -1,0 +1,41 @@
+# Every alert goes to Telegram; alerts with a `remediate` label also go to the remediator.
+# The Telegram bot token is read from a file (secrets/telegram_token), never from this repo.
+# Template: deploy writes alertmanager.yml with ${TELEGRAM_CHAT_ID} filled in (see README, Alerting).
+route:
+  receiver: telegram
+  group_by: [alertname, host]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers: ['remediate=~"restart-unit|restart-container"']
+      receiver: remediator
+      group_by: [alertname, host, name, unit, container]
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 30m
+      continue: true
+    - receiver: telegram
+
+receivers:
+  - name: remediator
+    webhook_configs:
+      - url: http://remediator:9095/alert
+        send_resolved: false
+
+  - name: telegram
+    telegram_configs:
+      - bot_token_file: /etc/alertmanager/secrets/telegram_token
+        chat_id: ${TELEGRAM_CHAT_ID}
+        parse_mode: HTML
+        send_resolved: true
+        message: |-
+          {{ if eq .Status "firing" }}🚨{{ else }}✅{{ end }} <b>{{ .CommonLabels.alertname }}</b> ({{ .Status }})
+          {{ range .Alerts }}• {{ .Annotations.summary }}
+          {{ end }}{{ if .CommonLabels.remediate }}🔧 Auto-fix: {{ .CommonLabels.remediate }} was triggered{{ end }}
+
+inhibit_rules:
+  # If a whole device is unreachable, don't also report everything running on it
+  - source_matchers: ['alertname="HostUnreachable"']
+    target_matchers: ['alertname=~"ServiceDown|NodeExporterDown|PiholeDnsFailing"']
+    equal: [host]

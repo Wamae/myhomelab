@@ -4,6 +4,7 @@ x-lab-hosts: &lab-hosts
   - "node-01:${NODE01_IP}"
   - "node-02:${NODE02_IP}"
   - "node-03:${NODE03_IP}"
+  - "homepage:${HOMEPAGE_IP}"
 
 services:
   prometheus:
@@ -19,8 +20,47 @@ services:
       - "9090:9090"
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
       - prometheus-data:/prometheus
     extra_hosts: *lab-hosts
+
+  # Routes alerts to Telegram, and alerts with a `remediate` label to the remediator.
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    container_name: alertmanager
+    restart: unless-stopped
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./secrets:/etc/alertmanager/secrets:ro
+      - alertmanager-data:/alertmanager
+
+  # Probes: SSH reachability, Pi-hole DNS answers, container web endpoints.
+  blackbox:
+    image: prom/blackbox-exporter:v0.29.1
+    container_name: blackbox
+    restart: unless-stopped
+    command: ["--config.file=/etc/blackbox/blackbox.yml"]
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    extra_hosts: *lab-hosts
+
+  # Runs ONLY whitelisted restarts over SSH with a forced-command key (see remediator/).
+  # No published port: only Alertmanager on the internal network can reach it.
+  remediator:
+    build: ./remediator
+    image: lab/remediator:1
+    container_name: remediator
+    restart: unless-stopped
+    environment:
+      NODE01_IP: ${NODE01_IP}
+      NODE02_IP: ${NODE02_IP}
+      NODE03_IP: ${NODE03_IP}
+      HOMEPAGE_IP: ${HOMEPAGE_IP}
+      MONITORING_IP: ${MONITORING_IP}
+    volumes:
+      - ./remediator-keys:/keys
 
   # Turns the Proxmox API into Prometheus metrics, using a read-only (PVEAuditor) token.
   pve-exporter:
@@ -59,3 +99,4 @@ services:
 volumes:
   prometheus-data:
   grafana-data:
+  alertmanager-data:

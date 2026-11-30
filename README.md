@@ -4,7 +4,7 @@
 
 **Three little boxes that think they're a datacenter.**
 
-A 3-node high-availability cluster built from two HP mini PCs and a Raspberry Pi,
+A 3-node cluster built from two HP mini PCs and a Raspberry Pi,
 running my storage, monitoring, dev tooling and infrastructure automation. 🚀
 
 <!-- Swap for a real photo of the rack/shelf — landscape looks best -->

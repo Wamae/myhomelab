@@ -1,5 +1,5 @@
 # Real, sensitive lab details live here and are never committed.
-# Copy docs/private-details.example.md to private/lab-details.md and fill it in.
+# Includes lab-details.md (real values) and decisions.md (decisions log).
 private/
 
 # Local secrets and keys

@@ -33,7 +33,6 @@ running my storage, monitoring, dev tooling and infrastructure automation. 🚀
   - [🔥 Prometheus](#-prometheus--the-nosy-neighbour)
   - [🚫 Pi-hole](#-pi-hole--the-ad-shredder)
   - [💾 TrueNAS](#-truenas--the-vault)
-  - [🦊 GitLab](#-gitlab--the-code-forge)
   - [🏗️ OpenTofu](#️-opentofu--infrastructure-as-code)
 - [🔐 Remote access (WireGuard)](#-remote-access-wireguard)
 - [🗄️ Storage & SMB](#️-storage--smb)
@@ -80,7 +79,7 @@ graph TD
 
     subgraph CLUSTER["🧊 3-Node Cluster"]
         N1["🖥️ node-01 — HP Mini<br/>💾 NAS + SMB<br/>Bulk storage"]
-        N2["🖥️ node-02 — HP Mini<br/>🚀 Service host<br/>Homepage · Grafana · Prometheus<br/>TrueNAS · GitLab · OpenTofu"]
+        N2["🖥️ node-02 — HP Mini<br/>🚀 Service host<br/>Homepage · Grafana · Prometheus<br/>TrueNAS · OpenTofu"]
         N3["🍓 node-03 — Raspberry Pi<br/>🗳️ Quorum / witness<br/>🚫 Pi-hole — LAN-wide DNS"]
     end
 
@@ -185,7 +184,7 @@ proper filer.
 
 Where the fun lives. Every service below runs here.
 
-- 🏡 Homepage · 📊 Grafana · 🔥 Prometheus · 💾 TrueNAS · 🦊 GitLab · 🏗️ OpenTofu
+- 🏡 Homepage · 📊 Grafana · 🔥 Prometheus · 💾 TrueNAS · 🏗️ OpenTofu
 - 📂 Mounts SMB shares from Node 1 for persistent data
 - 🔁 Workloads can be rescheduled if the node misbehaves
 
@@ -242,7 +241,6 @@ Everything below runs on **Node 2** unless stated otherwise.
 | [Prometheus](#-prometheus--the-nosy-neighbour) | Metrics scraping + alerting | 🔥 |
 | [Pi-hole](#-pi-hole--the-ad-shredder) | LAN-wide DNS + ad blocking 🍓 `node-03` | 🚫 |
 | [TrueNAS](#-truenas--the-vault) | Volume management + backups | 💾 |
-| [GitLab](#-gitlab--the-code-forge) | Source control + CI/CD | 🦊 |
 | [OpenTofu](#️-opentofu--infrastructure-as-code) | Infrastructure as Code | 🏗️ |
 
 ---
@@ -411,33 +409,6 @@ scrubs, and the smug feeling of knowing my data is checksummed. 🧊
 
 > 📝 **Reserved for TrueNAS** — pool topology, dataset tree, snapshot/retention
 > policy and replication tasks.
-
----
-
-### 🦊 GitLab — the code forge
-
-<img src="https://placehold.co/1200x400/1a1b26/e0af68?text=%F0%9F%A6%8A+GitLab+Projects+%26+CI" alt="GitLab projects and CI" width="100%">
-
-Self-hosted source control and CI/CD. Where the lab's own config lives, and
-where my side projects go to be built, tested, and occasionally abandoned. 🪦
-
-**Why it's here**
-
-- 📚 Private repos for lab config and personal projects
-- 🔄 CI/CD runners for builds, tests and deployments
-- 📦 Container registry so images stay local and fast
-- 🎫 Issues and boards for the never-ending TODO list 📝
-
-| Detail | Value |
-| --- | --- |
-| 🌐 URL | _TBD_ |
-| 🖥️ Node | `node-02` |
-| 🏃 Runners | _TBD_ |
-| 📦 Registry | _TBD_ |
-| 💾 Backups | _TBD_ |
-
-> 📝 **Reserved for GitLab** — runner registration, registry config, backup
-> job and resource tuning (GitLab is *hungry* 🍔).
 
 ---
 

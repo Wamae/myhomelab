@@ -444,8 +444,8 @@ One job only: twice a day, collect the headlines I care about and send them to T
 | ⚽ Premier League · UEFA · 🇰🇪 Kenyan Premier League | Google News (the free score API does not cover the KPL) |
 | 🏎️ Formula 1 | formula1.com, BBC F1 |
 
-Newest 5 headlines per section from the last 13 hours, duplicates removed, **headlines and links
-only** (no AI summaries: n8n never calls an outside AI service).
+Each section has the newest 5 headlines from the last 13 hours. Duplicates removed,
+**headlines and links only** (no AI summaries: n8n never calls an outside AI service).
 
 | Detail | Value |
 | --- | --- |

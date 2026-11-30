@@ -248,7 +248,7 @@ Everything below runs on **Node 2** unless stated otherwise.
 
 ### 🏡 Homepage — the front door
 
-<img src="docs/images/homepage.png" alt="Homepage dashboard with cluster, monitoring and network tiles" width="100%">
+<img src="docs/images/homepage.gif" alt="Scrolling through the Homepage dashboard: cluster, monitoring, network and docs" width="100%">
 
 The single bookmark that rules them all. One tab, every service, live status
 widgets, and no more "what port was that on again?" 🤔
@@ -281,7 +281,7 @@ widgets, and no more "what port was that on again?" 🤔
 
 ### 📊 Grafana — the pretty graphs
 
-<img src="docs/images/grafana.png" alt="Grafana Node Exporter Full dashboard for node-01" width="100%">
+<img src="docs/images/grafana.gif" alt="Scrolling through the Grafana Node Exporter Full dashboard for node-01" width="100%">
 
 Where numbers become pictures. 🎨 Every node's CPU, memory, disk and network
 lands here so I can tell the difference between "it's slow" and "it's *actually*
@@ -312,7 +312,7 @@ back with the same dashboards. Sign-up and anonymous access are disabled.
 
 ### 🔥 Prometheus — the nosy neighbour
 
-<img src="docs/images/prometheus.png" alt="Prometheus target health with every probe up" width="100%">
+<img src="docs/images/prometheus.gif" alt="Scrolling through Prometheus target health and alert rules" width="100%">
 
 Scrapes everything, forgets nothing, and shouts when something's wrong. 📣
 Grafana gets the credit; Prometheus does the work.

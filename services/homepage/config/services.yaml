@@ -22,6 +22,20 @@
           password: "{{HOMEPAGE_VAR_PVE_TOKEN_SECRET}}"
           node: node-02
 
+- Monitoring:
+    - Grafana:
+        icon: grafana.png
+        href: "http://{{HOMEPAGE_VAR_MONITORING_IP}}:3000"
+        description: Dashboards for every node
+        siteMonitor: "http://{{HOMEPAGE_VAR_MONITORING_IP}}:3000/api/health"
+    - Prometheus:
+        icon: prometheus.png
+        href: "http://{{HOMEPAGE_VAR_MONITORING_IP}}:9090"
+        description: Metrics from node_exporter and pve-exporter
+        widget:
+          type: prometheus
+          url: "http://{{HOMEPAGE_VAR_MONITORING_IP}}:9090"
+
 - Network:
     - Pi-hole:
         icon: pi-hole.png

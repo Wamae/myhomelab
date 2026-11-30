@@ -1,0 +1,35 @@
+# Hostnames node-01/02/03 resolve through extra_hosts in docker-compose.yml.
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Host metrics: CPU, memory, disks, network, temperatures
+  - job_name: node
+    static_configs:
+      - targets: ["node-01:9100", "node-02:9100"]
+        labels: { role: proxmox }
+      - targets: ["node-03:9100"]
+        labels: { role: pi }
+
+  # Proxmox cluster, nodes and guests through pve-exporter. One target is enough for the whole
+  # cluster; node-02 is used because this stack runs there (if node-02 is down, so is this).
+  - job_name: pve
+    metrics_path: /pve
+    params:
+      module: [default]
+      cluster: ["1"]
+      node: ["1"]
+    static_configs:
+      - targets: ["node-02"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: pve-exporter:9221

@@ -115,6 +115,7 @@ Fill this in once addressing is final — future you will thank present you. �
 | 🖥️ Mini #2 | `node-02.home.arpa` | `192.168.X.X` | Services | Proxmox cluster `homebase`, node ID 2 |
 | 🍓 Pi | `node-03` | `192.168.X.X` | Quorum + DNS 🚫 | QDevice (corosync-qnetd). OS hostname still `raspberrypi`; `node-03` is the name in the nodes' hosts files |
 | 🏡 CT 100 | `homepage` | `192.168.X.X` | Homepage | LXC on `node-02`, Docker inside |
+| 📊 CT 101 | `monitoring` | `192.168.X.X` | Prometheus + Grafana | LXC on `node-02`, Docker inside |
 | 🪄 VIP | `lab.home` | `10.0.0.x` | Floating IP | _TBD_ |
 
 ---
@@ -295,13 +296,17 @@ slow".
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | _TBD_ |
-| 🖥️ Node | `node-02` |
-| 🔌 Data sources | Prometheus |
-| 📊 Key dashboards | _TBD_ |
+| 🌐 URL | `http://192.168.X.X:3000` (user `admin`, password in the password manager) |
+| 🖥️ Node | `node-02`, LXC `101` (`monitoring`, shared with Prometheus) |
+| 📦 Deployment | Docker Compose, image `grafana/grafana:13.3.2` (pinned), [`services/monitoring/`](services/monitoring/) |
+| 🔌 Data sources | Prometheus (provisioned, uid `prometheus`) |
+| 📊 Key dashboards | *Node Exporter Full* (grafana.com 1860) and *Proxmox via Prometheus* (10347), folder **Homelab** |
+| 🙊 Telemetry | Off: usage reporting, update checks, news feed and feedback links disabled |
 
-> 📝 **Reserved for Grafana** — dashboard IDs, provisioning config, auth setup
-> and notification channels.
+Data source and dashboards are provisioned from files in the repo, so a rebuilt container comes
+back with the same dashboards. Sign-up and anonymous access are disabled.
+
+> 📝 **Reserved for Grafana** — notification channels, a viewer account for the Homepage widget.
 
 ---
 
@@ -321,14 +326,15 @@ Grafana gets the credit; Prometheus does the work.
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | _TBD_ |
-| 🖥️ Node | `node-02` |
-| 🎯 Scrape targets | `node-01`, `node-02`, `node-03` |
-| ⏳ Retention | _TBD_ |
-| 📬 Alert routing | _TBD_ |
+| 🌐 URL | `http://192.168.X.X:9090` |
+| 🖥️ Node | `node-02`, LXC `101` (`monitoring`: unprivileged Debian 13, 2 vCPU, 1.5 GB, 20 GB on `local-zfs`) |
+| 📦 Deployment | Docker Compose, `prom/prometheus:v3.16.0` + `prompve/prometheus-pve-exporter:3.12.0` |
+| 🎯 Scrape targets | `node_exporter` (Debian package) on `node-01`, `node-02`, `node-03`; Proxmox API via pve-exporter |
+| 🔐 Proxmox access | Read-only token `prometheus@pve!exporter` (role `PVEAuditor`), secret only in the container's `.env` |
+| ⏳ Retention | 30 days or 8 GB, whichever comes first; scrape every 30 s |
+| 📬 Alert routing | _TBD_ (Alertmanager is the next M4 slice) |
 
-> 📝 **Reserved for Prometheus** — scrape configs, recording rules, alert rule
-> catalogue and Alertmanager receivers.
+> 📝 **Reserved for Prometheus** — recording rules, alert rule catalogue and Alertmanager receivers.
 
 ---
 

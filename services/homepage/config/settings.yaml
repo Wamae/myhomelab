@@ -9,6 +9,9 @@ layout:
   Cluster:
     style: row
     columns: 2
+  Monitoring:
+    style: row
+    columns: 2
   Network:
     style: row
     columns: 2

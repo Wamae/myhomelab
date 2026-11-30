@@ -13,3 +13,6 @@ private/
 # Secrets and keys that live only on the servers
 services/**/secrets/
 services/**/remediator-keys/
+
+# macOS Finder metadata
+.DS_Store

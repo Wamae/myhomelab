@@ -8,7 +8,7 @@ for example 1000 px wide) and under about 500 KB so the README stays fast on mob
 | `homepage.gif` | Homepage, full page | ✅ 2026-11-30 |
 | `grafana.gif` | Grafana, Node Exporter Full for node-01 | ✅ 2026-11-30 |
 | `prometheus.gif` | Prometheus, target health then alert rules | ✅ 2026-11-30 |
-| `pihole.png` | Pi-hole | ⬜ Placeholder: the dashboard lists household devices and queries; crop or blur before adding |
+| `pihole.gif` | Pi-hole dashboard (client and domain panels blurred, link previews cropped) | ✅ 2026-11-30 |
 | `truenas.png` | TrueNAS | ⬜ Not built yet |
 | `opentofu.png` | OpenTofu | ⬜ Not built yet |
 | `topology.png` | Architecture section | ⬜ Placeholder |

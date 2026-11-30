@@ -376,7 +376,7 @@ Proxmox nodes' watchdog (`watchdog-mux`) arms when HA resources exist (M2).
 
 ### 🚫 Pi-hole — the ad shredder
 
-<img src="https://placehold.co/1200x400/1a1b26/f7768e?text=%F0%9F%9A%AB+Pi-hole+Query+Dashboard" alt="Pi-hole query dashboard" width="100%">
+<img src="docs/images/pihole.gif" alt="Scrolling through the Pi-hole dashboard, with client and domain panels blurred" width="100%">
 
 The one service that lives on the **Raspberry Pi** 🍓. Network-wide DNS
 filtering, so every device on the LAN gets ad and tracker blocking for free —

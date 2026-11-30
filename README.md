@@ -35,6 +35,7 @@ running my storage, monitoring, dev tooling and infrastructure automation. 🚀
   - [💾 TrueNAS](#-truenas--the-vault)
   - [🦊 GitLab](#-gitlab--the-code-forge)
   - [🏗️ OpenTofu](#️-opentofu--infrastructure-as-code)
+- [🔐 Remote access (WireGuard)](#-remote-access-wireguard)
 - [🗄️ Storage & SMB](#️-storage--smb)
 - [🛟 Backup Strategy](#-backup-strategy)
 - [🧰 Day-2 Operations](#-day-2-operations)
@@ -460,6 +461,57 @@ tofu apply     # 🚀 make it so
 
 > 📝 **Reserved for OpenTofu** — module layout, state backend + locking,
 > provider versions and the secrets strategy.
+
+---
+
+## 🔐 Remote access (WireGuard)
+
+Plain WireGuard on the Pi (`node-03`), so it works even when both PCs are off. One UDP port is
+forwarded on the router; WireGuard never answers unauthenticated packets, so a scan sees nothing.
+
+| Detail | Value |
+| --- | --- |
+| 🍓 Server | `wg0` on the Pi, `/etc/wireguard/wg0.conf`, service `wg-quick@wg0` (enabled at boot) |
+| 🌐 Endpoint | `<PUBLIC_IP>:<WG_PORT>` (static IP, router forwards UDP `<WG_PORT>` → Pi) |
+| 🕸️ VPN subnet | `10.x.x.0/24`, Pi is `.1` |
+| 🔀 Routing | Split tunnel: VPN subnet and home LAN `192.168.X.X/24` go through the tunnel, internet goes direct |
+| 🚫 DNS | Pi-hole over the tunnel, so ad blocking works away from home |
+| 🔁 NAT | `PostUp` adds nftables table `inet wg-nat` (masquerade `wg0` → `eth0`), so the router needs no routes |
+| 👥 Peers | `laptop` (`.2`), `phone` (`.3`) |
+
+The Pi's address is pinned with the NetworkManager profile `eth0-static`, so the port-forward
+always finds it. Real values live in `private/lab-details.md`.
+
+<details>
+<summary>➕ Adding a peer</summary>
+
+Private keys stay on the device that uses them.
+
+```bash
+# On the new device (or with OpenSSL on a Mac): make a keypair, keep the private key there
+wg genkey | tee peer.key | wg pubkey > peer.pub
+
+# On the Pi: add the public key with the next free address, then reload without dropping peers
+sudo tee -a /etc/wireguard/wg0.conf <<'EOF'
+
+[Peer]
+# <device-name>
+PublicKey = <peer public key>
+AllowedIPs = 10.x.x.<n>/32
+EOF
+sudo bash -c 'wg syncconf wg0 <(wg-quick strip wg0)'
+```
+
+Client config: `Address = 10.x.x.<n>/32`, `DNS = 10.x.x.1`, peer = the Pi's public key
+(`/etc/wireguard/server.pub`), `Endpoint = <PUBLIC_IP>:<WG_PORT>`,
+`AllowedIPs = 10.x.x.0/24, 192.168.X.X/24`, `PersistentKeepalive = 25`.
+To remove a device, delete its `[Peer]` block and run the same `syncconf` line.
+
+</details>
+
+> [!NOTE]
+> Turn the tunnel off when you're at home: the home LAN is in `AllowedIPs`, so on the home Wi-Fi
+> it just takes a longer path.
 
 ---
 

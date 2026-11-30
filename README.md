@@ -115,6 +115,7 @@ Fill this in once addressing is final — future you will thank present you. �
 | 🖥️ Mini #1 | `node-01.home.arpa` | `192.168.X.X` | NAS / SMB | Proxmox cluster `homebase`, node ID 1 |
 | 🖥️ Mini #2 | `node-02.home.arpa` | `192.168.X.X` | Services | Proxmox cluster `homebase`, node ID 2 |
 | 🍓 Pi | `node-03` | `192.168.X.X` | Quorum + DNS 🚫 | QDevice (corosync-qnetd). OS hostname still `raspberrypi`; `node-03` is the name in the nodes' hosts files |
+| 🏡 CT 100 | `homepage` | `192.168.X.X` | Homepage | LXC on `node-02`, Docker inside |
 | 🪄 VIP | `lab.home` | `10.0.0.x` | Floating IP | _TBD_ |
 
 ---
@@ -261,13 +262,21 @@ widgets, and no more "what port was that on again?" 🤔
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | _TBD_ |
-| 🖥️ Node | `node-02` |
-| 📦 Deployment | _TBD_ |
-| 💾 Persistent data | _TBD_ |
+| 🌐 URL | `http://192.168.X.X:3000` |
+| 🖥️ Node | `node-02`, LXC `100` (`homepage`, unprivileged Debian 13, 1 vCPU, 512 MB, 8 GB on `local-zfs`) |
+| 📦 Deployment | Docker Compose in the LXC, image `ghcr.io/gethomepage/homepage:v2.8.0` (pinned), `/opt/homepage` |
+| 💾 Persistent data | None beyond config; config lives in this repo at [`services/homepage/`](services/homepage/) |
+| 🔐 Secrets | Real IPs and the Proxmox token are in `/opt/homepage/.env` only (template: `.env.example`) |
 
-> 📝 **Reserved for Homepage** — widget config, API keys handling, custom CSS
-> and the service group layout.
+- **Widgets:** Proxmox status for `node-01` and `node-02` through a **read-only** API token
+  (`homepage@pve!dashboard`, role `PVEAuditor`); Pi-hole link with a site monitor.
+- **No secrets in git:** the YAML uses `{{HOMEPAGE_VAR_*}}` placeholders that Homepage fills in from
+  `.env` at start-up.
+- **Deploy a config change:** copy `services/homepage/config/` to `/opt/homepage/config/` in the
+  container; Homepage reloads it automatically.
+
+> 📝 **Reserved for Homepage** — Pi-hole stats widget (needs a Pi-hole app password), a friendly
+> hostname via Pi-hole local DNS, and tiles for Grafana, Prometheus and TrueNAS as they arrive.
 
 ---
 

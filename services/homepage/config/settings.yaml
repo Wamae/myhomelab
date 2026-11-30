@@ -1,0 +1,14 @@
+title: myhomelab
+description: Three little boxes that think they're a datacenter.
+theme: dark
+color: slate
+headerStyle: clean
+hideVersion: true
+
+layout:
+  Cluster:
+    style: row
+    columns: 2
+  Network:
+    style: row
+    columns: 2

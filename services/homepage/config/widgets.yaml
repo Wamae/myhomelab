@@ -1,0 +1,11 @@
+# Top-bar widgets. No weather widget: it would call an outside API (no data leakage).
+- search:
+    provider: duckduckgo
+    target: _blank
+
+- datetime:
+    text_size: xl
+    format:
+      dateStyle: long
+      timeStyle: short
+      hourCycle: h23

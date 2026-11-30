@@ -1,0 +1,30 @@
+# Values in {{HOMEPAGE_VAR_*}} come from the container's .env (see ../.env.example).
+
+- Cluster:
+    - node-01:
+        icon: proxmox.png
+        href: "https://{{HOMEPAGE_VAR_NODE01_IP}}:8006"
+        description: Proxmox VE · NAS / storage node
+        widget:
+          type: proxmox
+          url: "https://{{HOMEPAGE_VAR_NODE01_IP}}:8006"
+          username: "{{HOMEPAGE_VAR_PVE_TOKEN_ID}}"
+          password: "{{HOMEPAGE_VAR_PVE_TOKEN_SECRET}}"
+          node: node-01
+    - node-02:
+        icon: proxmox.png
+        href: "https://{{HOMEPAGE_VAR_NODE02_IP}}:8006"
+        description: Proxmox VE · services node
+        widget:
+          type: proxmox
+          url: "https://{{HOMEPAGE_VAR_NODE02_IP}}:8006"
+          username: "{{HOMEPAGE_VAR_PVE_TOKEN_ID}}"
+          password: "{{HOMEPAGE_VAR_PVE_TOKEN_SECRET}}"
+          node: node-02
+
+- Network:
+    - Pi-hole:
+        icon: pi-hole.png
+        href: "http://{{HOMEPAGE_VAR_PIHOLE_IP}}/admin"
+        description: DNS + ad blocking on the Pi (node-03)
+        siteMonitor: "http://{{HOMEPAGE_VAR_PIHOLE_IP}}/admin/"

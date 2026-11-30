@@ -1,0 +1,1 @@
+# No Docker integration: Homepage does not get access to the Docker socket.

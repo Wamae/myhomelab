@@ -36,6 +36,13 @@
           type: prometheus
           url: "http://{{HOMEPAGE_VAR_MONITORING_IP}}:9090"
 
+- Automation:
+    - n8n:
+        icon: n8n.png
+        href: "http://{{HOMEPAGE_VAR_N8N_IP}}:5678"
+        description: Morning and evening news digest to Telegram
+        siteMonitor: "http://{{HOMEPAGE_VAR_N8N_IP}}:5678/healthz"
+
 - Network:
     - Pi-hole:
         icon: pi-hole.png

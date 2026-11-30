@@ -32,6 +32,7 @@ running my storage, monitoring, dev tooling and infrastructure automation. 🚀
   - [📊 Grafana](#-grafana--the-pretty-graphs)
   - [🔥 Prometheus](#-prometheus--the-nosy-neighbour)
   - [🚫 Pi-hole](#-pi-hole--the-ad-shredder)
+  - [🗞️ n8n](#️-n8n--the-news-digest)
   - [💾 TrueNAS](#-truenas--the-vault)
   - [🏗️ OpenTofu](#️-opentofu--infrastructure-as-code)
 - [🔐 Remote access (WireGuard)](#-remote-access-wireguard)
@@ -116,6 +117,7 @@ Fill this in once addressing is final — future you will thank present you. �
 | 🍓 Pi | `node-03` | `192.168.X.X` | Quorum + DNS 🚫 | QDevice (corosync-qnetd). OS hostname still `raspberrypi`; `node-03` is the name in the nodes' hosts files |
 | 🏡 CT 100 | `homepage` | `192.168.X.X` | Homepage | LXC on `node-02`, Docker inside |
 | 📊 CT 101 | `monitoring` | `192.168.X.X` | Prometheus + Grafana | LXC on `node-02`, Docker inside |
+| 🗞️ CT 102 | `n8n` | `192.168.X.X` | n8n news digest | LXC on `node-02`, Docker inside |
 | 🪄 VIP | `lab.home` | `10.0.0.x` | Floating IP | _TBD_ |
 
 ---
@@ -241,6 +243,7 @@ Everything below runs on **Node 2** unless stated otherwise.
 | [Grafana](#-grafana--the-pretty-graphs) | Dashboards for node resources | 📊 |
 | [Prometheus](#-prometheus--the-nosy-neighbour) | Metrics scraping + alerting | 🔥 |
 | [Pi-hole](#-pi-hole--the-ad-shredder) | LAN-wide DNS + ad blocking 🍓 `node-03` | 🚫 |
+| [n8n](#️-n8n--the-news-digest) | Morning and evening news digest to Telegram | 🗞️ |
 | [TrueNAS](#-truenas--the-vault) | Volume management + backups | 💾 |
 | [OpenTofu](#️-opentofu--infrastructure-as-code) | Infrastructure as Code | 🏗️ |
 
@@ -346,7 +349,7 @@ Prometheus rules ──► Alertmanager ─┬─► Telegram (every alert, firi
 | --- | --- | --- |
 | `ServiceDown` | `pihole-FTL` or `wg-quick@wg0` not active for 1 min | 🔧 auto-restart on the Pi |
 | `NodeExporterDown` | a host's `node_exporter` silent for 2 min | 🔧 auto-restart on that host |
-| `ContainerDown` | Homepage or Grafana web endpoint failing for 1 min | 🔧 `docker restart` of that container |
+| `ContainerDown` | Homepage, Grafana or n8n web endpoint failing for 1 min | 🔧 `docker restart` of that container |
 | `PveExporterDown` | Proxmox metrics missing for 2 min | 🔧 `docker restart pve-exporter` |
 | `HostUnreachable` | a device doesn't answer on SSH for 3 min | notify (suppresses the service alerts for that host) |
 | `ProxmoxNodeOffline`, `PiholeDnsFailing`, `ZfsPoolNotOnline` | as named | notify |
@@ -420,6 +423,41 @@ comment, and the database before the change is saved on the Pi as `gravity.db.cl
 
 > 📝 **Reserved for Pi-hole** — whitelist exceptions, local DNS/CNAME records, shrinking the DHCP range
 > so it excludes the static node addresses, and the failover plan.
+
+---
+
+### 🗞️ n8n — the news digest
+
+One job only: twice a day, collect the headlines I care about and send them to Telegram. 📬
+
+```
+⏰ 07:00 / 19:00 ─► Collect news (RSS) ─► Football scores ─► Build digest ─► Telegram bot
+   ▶ Run now ──────┘                   (football-data.org)
+```
+
+| Section | Sources |
+| --- | --- |
+| 💰 Finance — Global | BBC Business, CNBC |
+| 🇰🇪 Finance — Kenya | Business Daily, Google News (economy, NSE, shilling, CBK, Treasury) |
+| 🤖 AI | TechCrunch AI, The Verge AI |
+| ⚽ Scores | Premier League and Champions League results, live games and fixtures (football-data.org, free key) |
+| ⚽ Premier League · UEFA · 🇰🇪 Kenyan Premier League | Google News (the free score API does not cover the KPL) |
+| 🏎️ Formula 1 | formula1.com, BBC F1 |
+
+Newest 5 headlines per section from the last 13 hours, duplicates removed, **headlines and links
+only** (no AI summaries: n8n never calls an outside AI service).
+
+| Detail | Value |
+| --- | --- |
+| 🌐 URL | `http://192.168.X.X:5678` (owner account in the password manager) |
+| 🖥️ Node | `node-02`, LXC `102` (`n8n`: unprivileged Debian 13, 2 vCPU, 1 GB, 10 GB on `local-zfs`), replicated to `node-01` |
+| 📦 Deployment | Docker Compose, `n8nio/n8n:2.49.9` (pinned), [`services/n8n/`](services/n8n/) |
+| 🧾 Workflow | [`services/n8n/workflows/news-digest.json`](services/n8n/workflows/news-digest.json); the Telegram chat ID is filled in on deploy |
+| 🔐 Secrets | Telegram bot token and football-data.org key are n8n credentials, encrypted with `N8N_ENCRYPTION_KEY` (only in the container's `.env`) |
+| 🙊 Telemetry | Off: diagnostics, version checks, templates and personalisation disabled |
+| 🩺 Monitoring | Health probe on `/healthz`; a failing n8n container is restarted by the remediator |
+
+> 📝 **Reserved for n8n** — AI summaries of the headlines (later, once it is decided where the AI runs).
 
 ---
 

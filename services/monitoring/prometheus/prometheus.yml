@@ -84,4 +84,6 @@ scrape_configs:
         labels: { host: homepage, container: homepage }
       - targets: ["http://grafana:3000/api/health"]
         labels: { host: monitoring, container: grafana }
+      - targets: ["http://n8n:5678/healthz"]
+        labels: { host: n8n, container: n8n }
     relabel_configs: *probe-relabel

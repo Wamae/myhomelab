@@ -12,6 +12,9 @@ layout:
   Monitoring:
     style: row
     columns: 2
+  Automation:
+    style: row
+    columns: 2
   Network:
     style: row
     columns: 2

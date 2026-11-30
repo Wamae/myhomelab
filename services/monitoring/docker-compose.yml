@@ -5,6 +5,7 @@ x-lab-hosts: &lab-hosts
   - "node-02:${NODE02_IP}"
   - "node-03:${NODE03_IP}"
   - "homepage:${HOMEPAGE_IP}"
+  - "n8n:${N8N_IP}"
 
 services:
   prometheus:
@@ -59,6 +60,7 @@ services:
       NODE03_IP: ${NODE03_IP}
       HOMEPAGE_IP: ${HOMEPAGE_IP}
       MONITORING_IP: ${MONITORING_IP}
+      N8N_IP: ${N8N_IP}
     volumes:
       - ./remediator-keys:/keys
 

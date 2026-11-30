@@ -18,6 +18,7 @@ HOSTS = {
     "node-03": os.environ["NODE03_IP"],
     "homepage": os.environ["HOMEPAGE_IP"],
     "monitoring": os.environ["MONITORING_IP"],
+    "n8n": os.environ["N8N_IP"],
 }
 ALLOWED = {
     ("restart-unit", "node-01"): {"prometheus-node-exporter"},
@@ -25,6 +26,7 @@ ALLOWED = {
     ("restart-unit", "node-03"): {"pihole-FTL", "wg-quick@wg0", "prometheus-node-exporter"},
     ("restart-container", "homepage"): {"homepage"},
     ("restart-container", "monitoring"): {"grafana", "pve-exporter", "blackbox"},
+    ("restart-container", "n8n"): {"n8n"},
 }
 MAX_PER_HOUR = 3  # per target; stops restart loops on a service that keeps dying
 KEY = "/keys/remediator"

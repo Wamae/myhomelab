@@ -1,0 +1,32 @@
+# n8n — news digest only (owner decision 2026-11-30). Runs in LXC 102 "n8n" on node-02,
+# deployed to /opt/n8n. Secrets come from .env (never committed); see .env.example.
+services:
+  n8n:
+    image: n8nio/n8n:2.49.9
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      # Plain HTTP on the LAN / over WireGuard, so the session cookie cannot be "secure"
+      N8N_SECURE_COOKIE: "false"
+      GENERIC_TIMEZONE: Africa/Nairobi
+      TZ: Africa/Nairobi
+      # No telemetry, no calls home
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_HIRING_BANNER_ENABLED: "false"
+      # Keep two weeks of execution history
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "336"
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./workflows:/import:ro
+
+volumes:
+  n8n-data:

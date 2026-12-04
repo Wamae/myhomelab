@@ -12,7 +12,7 @@ groups:
 
       - alert: NodeExporterDown
         expr: up{job="node"} == 0
-        for: 2m
+        for: 3m   # longer than HostUnreachable, so a dead host gives one alert, not two
         labels: { severity: warning, remediate: restart-unit, unit: prometheus-node-exporter }
         annotations:
           summary: "node_exporter on {{ $labels.host }} is not answering"
@@ -25,7 +25,7 @@ groups:
           summary: "{{ $labels.container }} on {{ $labels.host }} is not answering"
 
       - alert: PveExporterDown
-        expr: up{job="pve"} == 0
+        expr: max(up{job="pve"}) == 0   # only when neither Proxmox node answers
         for: 2m
         labels: { severity: warning, remediate: restart-container, host: monitoring, container: pve-exporter }
         annotations:
@@ -35,7 +35,7 @@ groups:
     rules:
       - alert: HostUnreachable
         expr: probe_success{job="ssh"} == 0
-        for: 3m
+        for: 2m   # fires before NodeExporterDown and suppresses it (inhibit rule)
         labels: { severity: critical }
         annotations:
           summary: "{{ $labels.host }} does not answer on SSH: powered off or off the network?"

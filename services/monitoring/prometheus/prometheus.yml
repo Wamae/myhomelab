@@ -28,8 +28,8 @@ scrape_configs:
       - targets: ["node-03:9100"]
         labels: { host: node-03, role: pi }
 
-  # Proxmox cluster, nodes and guests through pve-exporter. One target is enough for the whole
-  # cluster; node-02 is used because this stack runs there (if node-02 is down, so is this).
+  # Proxmox cluster, nodes and guests through pve-exporter. Both nodes are asked, so cluster
+  # metrics keep flowing when one node is down (this stack can now fail over between them).
   - job_name: pve
     metrics_path: /pve
     params:
@@ -37,7 +37,7 @@ scrape_configs:
       cluster: ["1"]
       node: ["1"]
     static_configs:
-      - targets: ["node-02"]
+      - targets: ["node-01", "node-02"]
         labels: { host: monitoring }
     relabel_configs:
       - source_labels: [__address__]

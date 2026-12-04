@@ -35,6 +35,7 @@ running my storage, monitoring, dev tooling and infrastructure automation. 🚀
   - [🗞️ n8n](#️-n8n--the-news-digest)
   - [💾 TrueNAS](#-truenas--the-vault)
   - [🏗️ OpenTofu](#️-opentofu--infrastructure-as-code)
+- [🛡️ High availability](#️-high-availability)
 - [🔐 Remote access (Tailscale)](#-remote-access-tailscale)
 - [🗄️ Storage & SMB](#️-storage--smb)
 - [🛟 Backup Strategy](#-backup-strategy)
@@ -350,10 +351,10 @@ Prometheus rules ──► Alertmanager ─┬─► Telegram (every alert, firi
 | Alert | Fires when | What happens |
 | --- | --- | --- |
 | `ServiceDown` | `pihole-FTL` or `tailscaled` not active for 1 min | 🔧 auto-restart on the Pi |
-| `NodeExporterDown` | a host's `node_exporter` silent for 2 min | 🔧 auto-restart on that host |
+| `NodeExporterDown` | a host's `node_exporter` silent for 3 min | 🔧 auto-restart on that host |
 | `ContainerDown` | Homepage, Grafana or n8n web endpoint failing for 1 min | 🔧 `docker restart` of that container |
-| `PveExporterDown` | Proxmox metrics missing for 2 min | 🔧 `docker restart pve-exporter` |
-| `HostUnreachable` | a device doesn't answer on SSH for 3 min | notify (suppresses the service alerts for that host) |
+| `PveExporterDown` | Proxmox metrics missing from **both** nodes for 2 min | 🔧 `docker restart pve-exporter` |
+| `HostUnreachable` | a device doesn't answer on SSH for 2 min | notify (suppresses the service alerts for that host) |
 | `ProxmoxNodeOffline`, `PiholeDnsFailing`, `ZfsPoolNotOnline` | as named | notify |
 | `DiskSpaceLow` / `DiskSpaceCritical` | under 15 % / 5 % free | notify (no automatic clean-up, owner decision) |
 | `MemoryLow`, `HighTemperature` | under 10 % free / over 80 °C | notify |
@@ -523,6 +524,71 @@ tofu apply     # 🚀 make it so
 
 > 📝 **Reserved for OpenTofu** — module layout, state backend + locking,
 > provider versions and the secrets strategy.
+
+---
+
+## 🛡️ High availability
+
+Homepage (CT 100), monitoring (CT 101) and n8n (CT 102) are **HA resources**: if `node-02` goes off or
+dies, Proxmox starts them on `node-01` by itself, and moves them back when `node-02` returns.
+
+```
+node-02 runs CT 100/101/102 ──(ZFS copy every 10 min)──► node-01 holds the copies
+        │ planned shutdown: containers move first (final copy, no data lost)
+        │ crash: cluster (node-01 + Pi = 2 of 3 votes) declares node-02 dead after ~2 min,
+        ▼        HA starts the containers on node-01 from the last copy
+node-01 runs them ── node-02 back ──► they move home to node-02 (preferred node)
+```
+
+| Setting | Value |
+| --- | --- |
+| HA resources | `ct:100`, `ct:101`, `ct:102`, state `started`, 1 restart and 1 relocation attempt |
+| Preferred node | Rule `prefer-node-02`: node-02 (priority 2), node-01 standby (priority 1), not strict |
+| Shutdown policy | `migrate`: a planned shutdown of node-02 moves the containers to node-01 if it is on |
+| Replication | Every 10 minutes, ~4–5 s per copy (only changes); direction follows the containers |
+| Fencing | Each node's watchdog is armed: a node that loses quorum reboots itself, so a container never runs twice |
+
+**Drills (2026-12-04)**
+
+| Test | Result |
+| --- | --- |
+| Planned: `lab-power shutdown node-02` | Containers on node-01 and answering after **~56 s**, no data lost |
+| Crash: node-02 powered off with no shutdown | Containers started on node-01 at +147 s, all services answering at **+167 s** (target under 5 min); Telegram alerts for node-02 delivered from node-01 |
+| Return: node-02 woken | Containers moved back to node-02 automatically |
+
+**Trade-offs and rules**
+
+- After a **crash**, containers start from the last copy: up to **10 minutes** of recent changes (graphs, n8n
+  run history) can be missing. Planned moves lose nothing.
+- A crash copy is taken mid-write, so an app's internal database can come up inconsistent. In the drill,
+  containerd's metadata file in the n8n container was corrupt and Docker would not start; fix below.
+- **Eco mode + Pi down = node-02 reboots.** With node-01 off, node-02 needs the Pi's vote. If the Pi goes
+  down too, node-02 loses quorum and the watchdog reboots it. In Eco, don't reboot the Pi; switch to Full first.
+
+**Commands** (on either node, as root)
+
+```bash
+ha-manager status                              # where each container runs, quorum, fencing
+ha-manager crm-command migrate ct:101 node-01  # move one container by hand
+ha-manager rules list                          # the node-02 preference
+pvesr status                                   # replication jobs, last copy, failures
+```
+
+<details>
+<summary>🧯 Runbook: Docker won't start in a container after a crash failover</summary>
+
+Symptom: the service doesn't answer, `systemctl is-active docker containerd` inside the container shows
+`activating`, and `journalctl -u containerd` shows `panic: freepages: failed to get all reachable pages`.
+containerd's small metadata file was caught mid-write; it holds only runtime bookkeeping (app data lives in
+Docker volumes) and is rebuilt on start:
+
+```bash
+pct exec <ctid> -- sh -c 'systemctl stop docker docker.socket containerd
+  D=/var/lib/containerd/io.containerd.metadata.v1.bolt; mv $D/meta.db $D/meta.db.corrupt-$(date +%F)
+  systemctl start containerd docker; cd /opt/<service> && docker compose up -d'
+```
+
+</details>
 
 ---
 
@@ -698,7 +764,7 @@ lab-power off       # only the Pi stays on
 | `lab-power eco` | **Eco** mode: `node-02` on, `node-01` off | about 30 s to switch `node-01` off |
 | `lab-power off` | **Off** mode: both PCs off, only the Pi stays on | about 30 s per PC |
 | `lab-power wake node-01` · `node-02` · `all` | Wake one or both PCs and wait until they answer | 35–50 s per PC |
-| `lab-power shutdown node-01` · `node-02` · `all` | Graceful shutdown; Proxmox stops the containers cleanly first | about 30 s per PC |
+| `lab-power shutdown node-01` · `node-02` · `all` | Graceful shutdown; with HA, containers on node-02 **move to node-01** if it is on, otherwise they stop cleanly | about 30 s per PC |
 
 `lab-power` asks for your password once (it runs with `sudo`). It waits and reports each step, for example:
 
@@ -732,7 +798,8 @@ Eco keeps everything that matters day to day; Off is for when the PCs are not ne
   power is back and the Pi is up, run `lab-power full`.
 - **No alert storm.** A planned shutdown silences that PC's alerts in Alertmanager; waking it removes the
   silence. In Off mode Alertmanager itself is off, so nothing is sent.
-- **Cluster stays healthy in Eco.** One PC plus the Pi still have 2 of 3 votes.
+- **Cluster stays healthy in Eco.** One PC plus the Pi still have 2 of 3 votes. **Don't reboot the Pi in Eco**:
+  node-02 would lose quorum and HA's watchdog would reboot it. Switch to Full first.
 
 ### 🧯 If `lab-power` does not work
 
@@ -759,6 +826,7 @@ Eco keeps everything that matters day to day; Off is for when the PCs are not ne
 
 | Date | Change |
 | --- | --- |
+| 2026-12-04 | **High availability:** Homepage, monitoring and n8n fail over to node-01 (planned move 56 s, crash 167 s) and return to node-02. Proxmox metrics now come from both nodes; host alerts fire before service alerts. |
 | 2026-12-04 | **Remote access is Tailscale.** The ISP line is behind CGNAT, so the WireGuard port-forward could never work; WireGuard retired. The Pi is a Tailscale subnet router with DNS through Pi-hole. |
 | 2026-12-04 | **HTTPS everywhere on the tailnet.** `tailscale serve` gives Homepage, Grafana, n8n, Pi-hole and both Proxmox UIs Let's Encrypt certificates. Pi-hole's own web server moved to port 80 only. |
 | 2026-12-04 | **`lab-power`** on the Pi: status, Wake-on-LAN, graceful shutdown, Full/Eco/Off modes, alert silencing. Tested from full power-off and from the phone. |

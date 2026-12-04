@@ -39,6 +39,8 @@ running my storage, monitoring, dev tooling and infrastructure automation. 🚀
 - [🗄️ Storage & SMB](#️-storage--smb)
 - [🛟 Backup Strategy](#-backup-strategy)
 - [🧰 Day-2 Operations](#-day-2-operations)
+- [⚡ Turning the lab on and off](#-turning-the-lab-on-and-off)
+- [📝 Changelog](#-changelog)
 - [🗺️ Roadmap](#️-roadmap)
 - [🙏 Acknowledgements](#-acknowledgements)
 
@@ -543,7 +545,7 @@ end-to-end encrypted (WireGuard underneath); Tailscale only sees device names, k
 | 🚫 DNS | Tailnet DNS points at Pi-hole (override on), so ad blocking works away from home |
 | 🔑 Key expiry | Disabled for `homelab-pi`, so it never silently logs out |
 | 🙊 Logging | `tailscaled` runs with `--no-logs-no-support` (no diagnostic logs to Tailscale) |
-| 🚪 Open ports | **None.** No port-forward on the router; nothing inbound reaches the house |
+| 🚪 Open ports | **None.** No port mapping on the router (removed 2026-12-04) and the line is behind CGNAT; nothing inbound reaches the house |
 | 👤 Account | One tailnet (GitHub sign-in); the free Personal plan |
 | 🩺 Self-healing | If `tailscaled` stops, the remediator restarts it (see Alerting) |
 
@@ -661,32 +663,113 @@ The stuff you only remember you needed at the worst possible time. 😬
 | 💽 Disk filling up | Snapshots are usually the culprit 📸 |
 | 🔄 Planned maintenance | Drain the node, patch, reboot, verify quorum ✅ (`lab-power status`) |
 | 🧨 Total rebuild | `tofu apply`, restore from TrueNAS, cry a little 😭 |
-| ⚡ Switch the PCs on or off | SSH to the Pi, then `lab-power …` (below) |
-
-### ⚡ Power control (`lab-power` on the Pi)
-
-The Pi is always on, so it powers the two PCs on (Wake-on-LAN) and off (graceful shutdown).
-
-| Command | What it does |
-| --- | --- |
-| `lab-power status` | Each PC: on or off, uptime, quorum, running containers |
-| `lab-power full` | **Full** mode: both PCs on |
-| `lab-power eco` | **Eco** mode: `node-02` (services) on, `node-01` off |
-| `lab-power off` | **Off** mode: only the Pi stays on |
-| `lab-power wake node-01` · `wake all` | Wake one or both PCs and wait until they answer |
-| `lab-power shutdown node-02` · `shutdown all` | Graceful shutdown; Proxmox stops the containers cleanly first |
-
-- **Guard rails.** The Pi's power key (`/etc/lab-power/id_ed25519`) is locked on each PC to the forced
-  command `lab-power-agent`, which accepts only `status` and `shutdown`, and only from the Pi's address.
-  Everything else is refused and logged (`journalctl -t lab-power` on the PC).
-- **No false alarms.** A planned shutdown silences that PC's alerts in Alertmanager; waking it removes the
-  silence. (In `off` mode Alertmanager itself is off, so nothing is sent.)
-- **Tested 2026-12-04.** Cold start from full power-off: PCs up in 34 s and 50 s, all services in 111 s.
-  `eco` then `full`: node-01 off in 29 s, back in 43 s, silences added and removed automatically.
-- From a phone: connect Tailscale, SSH to the Pi (`ssh <user>@192.168.X.X`), run the command.
-- Files: [`services/power/`](services/power/) (`lab-power`, `lab-power-agent`, `hosts.conf.example`).
+| ⚡ Switch the PCs on or off | SSH to the Pi, then `lab-power …` (see [Turning the lab on and off](#-turning-the-lab-on-and-off)) |
 
 > 📝 **Reserved** — log locations and escalation notes.
+
+---
+
+## ⚡ Turning the lab on and off
+
+The Pi (`node-03`) is **always on**. It switches the two PCs on with Wake-on-LAN and off with a graceful
+shutdown, using one command: **`lab-power`**. You can run it from anywhere.
+
+### 🚀 Quick start
+
+| Where you are | Steps |
+| --- | --- |
+| 📱 **Phone, away from home** | 1. Open the Tailscale app → **Connected**. 2. Open an SSH app (Termux, JuiceSSH) → connect to `<user>@192.168.X.X` (the Pi). 3. Run a command below. |
+| 💻 **Laptop, away from home** | 1. Tailscale connected. 2. `ssh <user>@192.168.X.X`. 3. Run a command below. |
+| 🏠 **At home** | `ssh <user>@192.168.X.X` (no Tailscale needed), then run a command below. |
+
+```bash
+lab-power status    # what is on right now
+lab-power full      # switch everything on
+lab-power eco       # services node only (saves power)
+lab-power off       # only the Pi stays on
+```
+
+### 📋 All commands
+
+| Command | What it does | Typical time |
+| --- | --- | --- |
+| `lab-power status` | Each PC: on or off, uptime, quorum, running containers | instant |
+| `lab-power full` | **Full** mode: both PCs on | about 2 min until every service answers |
+| `lab-power eco` | **Eco** mode: `node-02` on, `node-01` off | about 30 s to switch `node-01` off |
+| `lab-power off` | **Off** mode: both PCs off, only the Pi stays on | about 30 s per PC |
+| `lab-power wake node-01` · `node-02` · `all` | Wake one or both PCs and wait until they answer | 35–50 s per PC |
+| `lab-power shutdown node-01` · `node-02` · `all` | Graceful shutdown; Proxmox stops the containers cleanly first | about 30 s per PC |
+
+`lab-power` asks for your password once (it runs with `sudo`). It waits and reports each step, for example:
+
+```text
+$ lab-power full
+11:58:54  node-02: already on
+11:58:55  node-01: sending Wake-on-LAN
+11:59:39  node-01: on and answering after 43 s
+11:59:39  mode full: done
+```
+
+### 🔋 What runs in each mode
+
+| Service | Full | Eco | Off |
+| --- | :-: | :-: | :-: |
+| 🚫 Pi-hole (DNS for the house) | ✅ | ✅ | ✅ |
+| 🔐 Tailscale remote access | ✅ | ✅ | ✅ |
+| 🗳️ Pi quorum vote | ✅ | ✅ | ✅ |
+| 🏡 Homepage, 📊 Grafana, 🔥 Prometheus, 🚨 alerts | ✅ | ✅ | ❌ |
+| 🗞️ n8n news digest (07:00 and 19:00) | ✅ | ✅ | ❌ (no digest) |
+| 🖥️ `node-01` (storage node, replicas) | ✅ | ❌ | ❌ |
+
+Eco keeps everything that matters day to day; Off is for when the PCs are not needed at all.
+
+### ⚠️ Good to know
+
+- **Never pull the power on a PC.** Use `lab-power shutdown`, so containers and ZFS stop cleanly.
+- **Keep the Pi on.** It is DNS for the whole house, remote access and the cluster's third vote. Only if
+  it really has to go off: `sudo poweroff` on the Pi, at home, after the PCs are off.
+- **After a power cut the PCs stay off** (the BIOS "power on after power loss" setting is not used). When
+  power is back and the Pi is up, run `lab-power full`.
+- **No alert storm.** A planned shutdown silences that PC's alerts in Alertmanager; waking it removes the
+  silence. In Off mode Alertmanager itself is off, so nothing is sent.
+- **Cluster stays healthy in Eco.** One PC plus the Pi still have 2 of 3 votes.
+
+### 🧯 If `lab-power` does not work
+
+| Problem | Fallback |
+| --- | --- |
+| A PC does not wake | Check `lab-power status` again after a minute; then press its power button briefly |
+| A PC does not shut down | Proxmox web UI (`https://homelab-pi.<tailnet>.ts.net:8006` or `:8007`) → select the node → **Shutdown** |
+| Nothing answers over SSH | At home: plug in a screen and keyboard, or press the power button **briefly** (graceful shutdown). Hold it only as a last resort |
+| The Pi is unreachable | Remote access and DNS are down too; it needs hands on site (power cycle the Pi) |
+
+### 🛡️ How it is secured
+
+- The Pi's power key (`/etc/lab-power/id_ed25519`) is locked on each PC to the forced command
+  `lab-power-agent`, which accepts only `status` and `shutdown`, and only from the Pi's address. Anything
+  else is refused and logged (`journalctl -t lab-power` on the PC).
+- Wake-on-LAN magic packets are sent from the Pi on the home network; nothing is exposed to the internet.
+- Files: [`services/power/`](services/power/) (`lab-power`, `lab-power-agent`, `hosts.conf.example`).
+- **Tested 2026-12-04:** cold start from full power-off (PCs up in 34 s and 50 s, all services in 111 s),
+  `eco` → `full` (node-01 off in 29 s, back in 43 s), and `lab-power` run from the phone over Tailscale.
+
+---
+
+## 📝 Changelog
+
+| Date | Change |
+| --- | --- |
+| 2026-12-04 | **Remote access is Tailscale.** The ISP line is behind CGNAT, so the WireGuard port-forward could never work; WireGuard retired. The Pi is a Tailscale subnet router with DNS through Pi-hole. |
+| 2026-12-04 | **HTTPS everywhere on the tailnet.** `tailscale serve` gives Homepage, Grafana, n8n, Pi-hole and both Proxmox UIs Let's Encrypt certificates. Pi-hole's own web server moved to port 80 only. |
+| 2026-12-04 | **`lab-power`** on the Pi: status, Wake-on-LAN, graceful shutdown, Full/Eco/Off modes, alert silencing. Tested from full power-off and from the phone. |
+| 2026-12-04 | Router port mapping removed: **no inbound ports at all**. |
+| 2026-12-04 | Devices moved; nothing changed. Self-healing now restarts `tailscaled` instead of WireGuard. |
+| 2026-11-30 | **n8n news digest** to Telegram at 07:00 and 19:00. |
+| 2026-11-30 | **Alerting and self-healing:** Alertmanager → Telegram, blackbox probes, remediator with whitelisted restarts. |
+| 2026-11-30 | **Monitoring:** Prometheus, Grafana, pve-exporter, node_exporter on all devices. |
+| 2026-11-30 | **Homepage** landing page; scrolling GIFs of the services in this README. |
+| 2026-10-23 | Pi-hole fixed: 42 blocklists had been added as allowlists. |
+| 2026-10-22 | Cluster `homebase` built: two Proxmox nodes on ZFS plus the Pi as quorum device. |
 
 ---
 

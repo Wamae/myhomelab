@@ -36,6 +36,13 @@
           type: prometheus
           url: "http://{{HOMEPAGE_VAR_MONITORING_IP}}:9090"
 
+- Apps:
+    - Personal apps:
+        icon: mdi-calendar-check
+        href: "http://{{HOMEPAGE_VAR_PERSONAL_APP_IP}}:8080"
+        description: Personal app
+        siteMonitor: "http://{{HOMEPAGE_VAR_PERSONAL_APP_IP}}:8080/readyz"
+
 - Automation:
     - n8n:
         icon: n8n.png

@@ -542,7 +542,7 @@ node-01 runs them ── node-02 back ──► they move home to node-02 (prefe
 
 | Setting | Value |
 | --- | --- |
-| HA resources | `ct:100`, `ct:101`, `ct:102`, state `started`, 1 restart and 1 relocation attempt |
+| HA resources | `ct:100`, `ct:101`, `ct:102`, `ct:103` (Personal apps), state `started`, 1 restart and 1 relocation attempt |
 | Preferred node | Rule `prefer-node-02`: node-02 (priority 2), node-01 standby (priority 1), not strict |
 | Shutdown policy | `migrate`: a planned shutdown of node-02 moves the containers to node-01 if it is on |
 | Replication | Every 10 minutes, ~4–5 s per copy (only changes); direction follows the containers |
@@ -569,7 +569,9 @@ node-01 runs them ── node-02 back ──► they move home to node-02 (prefe
 
 ```bash
 ha-manager status                              # where each container runs, quorum, fencing
-ha-manager crm-command migrate ct:101 node-01  # move one container by hand
+ha-manager crm-command migrate ct:101 node-01  # move by hand: Proxmox 9.2 refuses this while the CT is in
+                                               # prefer-node-02; drop it from the rule first, re-add after
+                                               # (it then moves home to node-02 by itself)
 ha-manager rules list                          # the node-02 preference
 pvesr status                                   # replication jobs, last copy, failures
 ```

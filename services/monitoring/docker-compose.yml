@@ -6,6 +6,7 @@ x-lab-hosts: &lab-hosts
   - "node-03:${NODE03_IP}"
   - "homepage:${HOMEPAGE_IP}"
   - "n8n:${N8N_IP}"
+  - "personal-app:${PERSONAL_APP_IP}"
 
 services:
   prometheus:

@@ -87,3 +87,19 @@ scrape_configs:
       - targets: ["http://n8n:5678/healthz"]
         labels: { host: n8n, container: n8n }
     relabel_configs: *probe-relabel
+
+  # Personal apps (LXC 103). Notify-only: kept out of the `http` job so the remediator never
+  # touches it; Docker restarts the app itself and HA moves the container between nodes.
+  - job_name: personal-app
+    metrics_path: /probe
+    params: { module: [http_2xx] }
+    static_configs:
+      - targets: ["http://personal-app:8080/readyz"]
+        labels: { host: personal-app }
+    relabel_configs: *probe-relabel
+
+  # Personal apps app metrics (/metrics answers LAN clients only, never through the Pi).
+  - job_name: personal-app-app
+    static_configs:
+      - targets: ["personal-app:8080"]
+        labels: { host: personal-app }

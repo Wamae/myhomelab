@@ -35,7 +35,7 @@ running my storage, monitoring, dev tooling and infrastructure automation. 🚀
   - [🗞️ n8n](#️-n8n--the-news-digest)
   - [💾 TrueNAS](#-truenas--the-vault)
   - [🏗️ OpenTofu](#️-opentofu--infrastructure-as-code)
-- [🔐 Remote access (WireGuard)](#-remote-access-wireguard)
+- [🔐 Remote access (Tailscale)](#-remote-access-tailscale)
 - [🗄️ Storage & SMB](#️-storage--smb)
 - [🛟 Backup Strategy](#-backup-strategy)
 - [🧰 Day-2 Operations](#-day-2-operations)
@@ -156,7 +156,7 @@ Both Proxmox nodes are the same machine: an **HP ProDesk 600 G3 Desktop Mini**.
 | --- | --- | --- | --- |
 | 🍓 Model | Pi 4 or newer | Raspberry Pi 5 Model B, Rev 1.0 | |
 | 🧠 CPU | 4 cores | Broadcom BCM2712, 4 cores, 2.4 GHz | aarch64 |
-| 🎛️ RAM | 4 GB | 8 GB | Plenty for WireGuard, Pi-hole and the quorum vote |
+| 🎛️ RAM | 4 GB | 8 GB | Plenty for Tailscale, Pi-hole and the quorum vote |
 | 💾 Storage | Reliable, not a worn SD | 64 GB microSD, ext4 | SD cards die, consider USB SSD 💀 |
 | 🔌 Power health | No undervoltage | 5.16 V, no throttling recorded | Checked with `vcgencmd` |
 | 💿 OS | Current Debian | Debian GNU/Linux 13 (trixie), kernel 6.18 (rpt-rpi-2712) | |
@@ -264,7 +264,7 @@ widgets, and no more "what port was that on again?" 🤔
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | `http://192.168.X.X:3000` |
+| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net` (Tailscale, Let's Encrypt) · `http://192.168.X.X:3000` (home) |
 | 🖥️ Node | `node-02`, LXC `100` (`homepage`, unprivileged Debian 13, 1 vCPU, 512 MB, 8 GB on `local-zfs`) |
 | 📦 Deployment | Docker Compose in the LXC, image `ghcr.io/gethomepage/homepage:v2.8.0` (pinned), `/opt/homepage` |
 | 💾 Persistent data | None beyond config; config lives in this repo at [`services/homepage/`](services/homepage/) |
@@ -299,7 +299,7 @@ slow".
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | `http://192.168.X.X:3000` (user `admin`, password in the password manager) |
+| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:8443` (Tailscale) · `http://192.168.X.X:3000` (home); user `admin`, password in the password manager |
 | 🖥️ Node | `node-02`, LXC `101` (`monitoring`, shared with Prometheus) |
 | 📦 Deployment | Docker Compose, image `grafana/grafana:13.3.2` (pinned), [`services/monitoring/`](services/monitoring/) |
 | 🔌 Data sources | Prometheus (provisioned, uid `prometheus`) |
@@ -347,7 +347,7 @@ Prometheus rules ──► Alertmanager ─┬─► Telegram (every alert, firi
 
 | Alert | Fires when | What happens |
 | --- | --- | --- |
-| `ServiceDown` | `pihole-FTL` or `wg-quick@wg0` not active for 1 min | 🔧 auto-restart on the Pi |
+| `ServiceDown` | `pihole-FTL` or `tailscaled` not active for 1 min | 🔧 auto-restart on the Pi |
 | `NodeExporterDown` | a host's `node_exporter` silent for 2 min | 🔧 auto-restart on that host |
 | `ContainerDown` | Homepage, Grafana or n8n web endpoint failing for 1 min | 🔧 `docker restart` of that container |
 | `PveExporterDown` | Proxmox metrics missing for 2 min | 🔧 `docker restart pve-exporter` |
@@ -402,7 +402,7 @@ installing a browser extension. 🧼
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | `http://192.168.X.X/admin` |
+| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:9443/admin/` (Tailscale) · `http://192.168.X.X/admin` (home) |
 | 🍓 Node | `node-03` (the Pi) |
 | 🔀 Upstream DNS | Cloudflare (`1.1.1.1`, `1.0.0.1`, IPv4 and IPv6) |
 | 🚦 Blocklists | 62 enabled blocklists, about 3.6 million unique domains |
@@ -449,7 +449,7 @@ Each section has the newest 5 headlines from the last 13 hours. Duplicates remov
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | `http://192.168.X.X:5678` (owner account in the password manager) |
+| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:5678` (Tailscale) · `http://192.168.X.X:5678` (home); owner account in the password manager |
 | 🖥️ Node | `node-02`, LXC `102` (`n8n`: unprivileged Debian 13, 2 vCPU, 1 GB, 10 GB on `local-zfs`), replicated to `node-01` |
 | 📦 Deployment | Docker Compose, `n8nio/n8n:2.49.9` (pinned), [`services/n8n/`](services/n8n/) |
 | 🧾 Workflow | [`services/n8n/workflows/news-digest.json`](services/n8n/workflows/news-digest.json); the Telegram chat ID is filled in on deploy |
@@ -524,54 +524,59 @@ tofu apply     # 🚀 make it so
 
 ---
 
-## 🔐 Remote access (WireGuard)
+## 🔐 Remote access (Tailscale)
 
-Plain WireGuard on the Pi (`node-03`), so it works even when both PCs are off. One UDP port is
-forwarded on the router; WireGuard never answers unauthenticated packets, so a scan sees nothing.
+My ISP puts the line behind **CGNAT**, so nothing on the internet can connect *in* to the house and a
+plain WireGuard port-forward never receives a packet (tested 2026-12-04). **Tailscale** works anyway:
+every device connects *out*, and Tailscale's coordination service introduces them. Traffic is
+end-to-end encrypted (WireGuard underneath); Tailscale only sees device names, keys and addresses.
+
+```
+📱 phone / 💻 laptop ──(Tailscale, WireGuard-encrypted)──► 🍓 homelab-pi ──► 🏠 192.168.X.X/24
+                        direct, or via a Tailscale relay               (subnet router: PCs, containers, Pi-hole)
+```
 
 | Detail | Value |
 | --- | --- |
-| 🍓 Server | `wg0` on the Pi, `/etc/wireguard/wg0.conf`, service `wg-quick@wg0` (enabled at boot) |
-| 🌐 Endpoint | `<PUBLIC_IP>:<WG_PORT>` (static IP, router forwards UDP `<WG_PORT>` → Pi) |
-| 🕸️ VPN subnet | `10.x.x.0/24`, Pi is `.1` |
-| 🔀 Routing | Split tunnel: VPN subnet and home LAN `192.168.X.X/24` go through the tunnel, internet goes direct |
-| 🚫 DNS | Pi-hole over the tunnel, so ad blocking works away from home |
-| 🔁 NAT | `PostUp` adds nftables table `inet wg-nat` (masquerade `wg0` → `eth0`), so the router needs no routes |
-| 👥 Peers | `laptop` (`.2`), `phone` (`.3`) |
+| 🍓 Node | The Pi (`homelab-pi`), so remote access works even when both PCs are off |
+| 🔀 Subnet router | Advertises the home LAN `192.168.X.X/24` (route approved in the admin console) |
+| 🚫 DNS | Tailnet DNS points at Pi-hole (override on), so ad blocking works away from home |
+| 🔑 Key expiry | Disabled for `homelab-pi`, so it never silently logs out |
+| 🙊 Logging | `tailscaled` runs with `--no-logs-no-support` (no diagnostic logs to Tailscale) |
+| 🚪 Open ports | **None.** No port-forward on the router; nothing inbound reaches the house |
+| 👤 Account | One tailnet (GitHub sign-in); the free Personal plan |
+| 🩺 Self-healing | If `tailscaled` stops, the remediator restarts it (see Alerting) |
 
-The Pi's address is pinned with the NetworkManager profile `eth0-static`, so the port-forward
-always finds it. Real values live in `private/lab-details.md`.
+### 🔒 HTTPS for every service (Let's Encrypt via Tailscale)
 
-<details>
-<summary>➕ Adding a peer</summary>
+`tailscale serve` on the Pi publishes each service on the Pi's tailnet name with a **real Let's Encrypt
+certificate**, renewed automatically, reachable **only from devices on the tailnet**:
 
-Private keys stay on the device that uses them.
-
-```bash
-# On the new device (or with OpenSSL on a Mac): make a keypair, keep the private key there
-wg genkey | tee peer.key | wg pubkey > peer.pub
-
-# On the Pi: add the public key with the next free address, then reload without dropping peers
-sudo tee -a /etc/wireguard/wg0.conf <<'EOF'
-
-[Peer]
-# <device-name>
-PublicKey = <peer public key>
-AllowedIPs = 10.x.x.<n>/32
-EOF
-sudo bash -c 'wg syncconf wg0 <(wg-quick strip wg0)'
-```
-
-Client config: `Address = 10.x.x.<n>/32`, `DNS = 10.x.x.1`, peer = the Pi's public key
-(`/etc/wireguard/server.pub`), `Endpoint = <PUBLIC_IP>:<WG_PORT>`,
-`AllowedIPs = 10.x.x.0/24, 192.168.X.X/24`, `PersistentKeepalive = 25`.
-To remove a device, delete its `[Peer]` block and run the same `syncconf` line.
-
-</details>
+| Address (`homelab-pi.<tailnet>.ts.net`) | Service |
+| --- | --- |
+| `https://homelab-pi.<tailnet>.ts.net` | 🏡 Homepage |
+| `…:8443` | 📊 Grafana |
+| `…:5678` | 🗞️ n8n |
+| `…:9443/admin/` | 🚫 Pi-hole |
+| `…:8006` · `…:8007` | 🖥️ Proxmox `node-01` · `node-02` (no certificate warning any more) |
 
 > [!NOTE]
-> Turn the tunnel off when you're at home: the home LAN is in `AllowedIPs`, so on the home Wi-Fi
-> it just takes a longer path.
+> Certificate names are published in Let's Encrypt's public Certificate Transparency logs, so the tailnet
+> name and `homelab-pi` are public. Addresses, services and traffic are not. At home the plain
+> `http://192.168.X.X…` addresses keep working.
+
+<details>
+<summary>➕ Adding a device · 🧰 changing what is served</summary>
+
+- **New phone or laptop:** install the Tailscale app and sign in with the same GitHub account. That is all:
+  routes and DNS come from the admin console.
+- **See what is served:** `sudo tailscale serve status` on the Pi.
+- **Add a service:** `sudo tailscale serve --bg --https=<port> http://<lan-address>:<port>`
+  (use `https+insecure://…` for backends with a self-signed certificate, like Proxmox).
+- **Remove one:** `sudo tailscale serve --https=<port> off`.
+- Pi-hole's own web server listens on port 80 only, so port 443 on the Pi is free for Homepage.
+
+</details>
 
 ---
 
@@ -678,7 +683,7 @@ The Pi is always on, so it powers the two PCs on (Wake-on-LAN) and off (graceful
   silence. (In `off` mode Alertmanager itself is off, so nothing is sent.)
 - **Tested 2026-12-04.** Cold start from full power-off: PCs up in 34 s and 50 s, all services in 111 s.
   `eco` then `full`: node-01 off in 29 s, back in 43 s, silences added and removed automatically.
-- From a phone: connect WireGuard, SSH to the Pi, run the command.
+- From a phone: connect Tailscale, SSH to the Pi (`ssh <user>@192.168.X.X`), run the command.
 - Files: [`services/power/`](services/power/) (`lab-power`, `lab-power-agent`, `hosts.conf.example`).
 
 > 📝 **Reserved** — log locations and escalation notes.
@@ -692,7 +697,7 @@ The Pi is always on, so it powers the two PCs on (Wake-on-LAN) and off (graceful
 - [ ] ☁️ Finish the offsite backup leg
 - [ ] 🧪 Run and document a full restore drill
 - [ ] 🔐 Centralise secrets management
-- [ ] 🌐 Sort out proper DNS + TLS for every service
+- [x] 🌐 TLS for every service (Let's Encrypt through Tailscale, 2026-12-04)
 - [ ] 🚫 Add a secondary DNS resolver so Pi-hole isn't a single point of failure
 - [ ] 🔌 Get both Proxmox PCs to gigabit: their link partners only offer 100 Mb/s (no line errors). Try a
   known-good Cat5e/Cat6 cable, then another port; long runs between rooms are a likely cause. Needs hands on site

@@ -1,7 +1,7 @@
 """Remediator: receives Alertmanager webhooks and runs whitelisted restarts over SSH.
 
-Only restarts the owner approved (2026-11-30): Pi-hole, WireGuard, node_exporter and Docker
-containers. Each target host also enforces its own whitelist through a forced SSH command
+Only restarts the owner approved (2026-11-30): Pi-hole, remote access (WireGuard, replaced by
+Tailscale on 2026-12-04), node_exporter and Docker containers. Each target host also enforces its own whitelist through a forced SSH command
 (hosts/lab-remediate), so this service cannot do anything else even if it is misused.
 """
 import json
@@ -23,7 +23,7 @@ HOSTS = {
 ALLOWED = {
     ("restart-unit", "node-01"): {"prometheus-node-exporter"},
     ("restart-unit", "node-02"): {"prometheus-node-exporter"},
-    ("restart-unit", "node-03"): {"pihole-FTL", "wg-quick@wg0", "prometheus-node-exporter"},
+    ("restart-unit", "node-03"): {"pihole-FTL", "tailscaled", "prometheus-node-exporter"},
     ("restart-container", "homepage"): {"homepage"},
     ("restart-container", "monitoring"): {"grafana", "pve-exporter", "blackbox"},
     ("restart-container", "n8n"): {"n8n"},

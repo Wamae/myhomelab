@@ -1,0 +1,21 @@
+#!/bin/sh
+# lab-power-agent — forced SSH command for the Pi's power key on each Proxmox PC
+# (installed as /usr/local/sbin/lab-power-agent). Accepts only "status" and "shutdown".
+case "${SSH_ORIGINAL_COMMAND:-}" in
+  status)
+    printf 'up %s, ' "$(uptime -p | sed 's/^up //')"
+    pvecm status 2>/dev/null | awk '/^Quorate:/ {printf "quorate %s, ", $2}'
+    printf 'containers running: %s\n' "$(pct list 2>/dev/null | awk 'NR>1 && $2=="running" {printf "%s ", $NF}')"
+    ;;
+  shutdown)
+    logger -t lab-power "graceful shutdown requested from the Pi"
+    # Return to the caller first, then power off; Proxmox stops guests cleanly on the way down
+    systemd-run --on-active=3 /bin/systemctl poweroff >/dev/null 2>&1
+    echo "shutdown scheduled"
+    ;;
+  *)
+    logger -t lab-power "denied: ${SSH_ORIGINAL_COMMAND:-<none>}"
+    echo "denied"
+    exit 2
+    ;;
+esac

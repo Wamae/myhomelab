@@ -654,10 +654,34 @@ The stuff you only remember you needed at the worst possible time. 😬
 | 🚫 "The internet is down" | Check the Pi — it's Pi-hole/DNS more often than not |
 | 🚨 Alert fired | Grafana → Prometheus → node logs, in that order |
 | 💽 Disk filling up | Snapshots are usually the culprit 📸 |
-| 🔄 Planned maintenance | Drain the node, patch, reboot, verify quorum ✅ |
+| 🔄 Planned maintenance | Drain the node, patch, reboot, verify quorum ✅ (`lab-power status`) |
 | 🧨 Total rebuild | `tofu apply`, restore from TrueNAS, cry a little 😭 |
+| ⚡ Switch the PCs on or off | SSH to the Pi, then `lab-power …` (below) |
 
-> 📝 **Reserved** — real commands, log locations and escalation notes.
+### ⚡ Power control (`lab-power` on the Pi)
+
+The Pi is always on, so it powers the two PCs on (Wake-on-LAN) and off (graceful shutdown).
+
+| Command | What it does |
+| --- | --- |
+| `lab-power status` | Each PC: on or off, uptime, quorum, running containers |
+| `lab-power full` | **Full** mode: both PCs on |
+| `lab-power eco` | **Eco** mode: `node-02` (services) on, `node-01` off |
+| `lab-power off` | **Off** mode: only the Pi stays on |
+| `lab-power wake node-01` · `wake all` | Wake one or both PCs and wait until they answer |
+| `lab-power shutdown node-02` · `shutdown all` | Graceful shutdown; Proxmox stops the containers cleanly first |
+
+- **Guard rails.** The Pi's power key (`/etc/lab-power/id_ed25519`) is locked on each PC to the forced
+  command `lab-power-agent`, which accepts only `status` and `shutdown`, and only from the Pi's address.
+  Everything else is refused and logged (`journalctl -t lab-power` on the PC).
+- **No false alarms.** A planned shutdown silences that PC's alerts in Alertmanager; waking it removes the
+  silence. (In `off` mode Alertmanager itself is off, so nothing is sent.)
+- **Tested 2026-12-04.** Cold start from full power-off: PCs up in 34 s and 50 s, all services in 111 s.
+  `eco` then `full`: node-01 off in 29 s, back in 43 s, silences added and removed automatically.
+- From a phone: connect WireGuard, SSH to the Pi, run the command.
+- Files: [`services/power/`](services/power/) (`lab-power`, `lab-power-agent`, `hosts.conf.example`).
+
+> 📝 **Reserved** — log locations and escalation notes.
 
 ---
 

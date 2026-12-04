@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""lab-power — power the Proxmox PCs on and off from the Pi (node-03).
+
+  lab-power status                 on/off, uptime, containers, quorum
+  lab-power wake <node>|all        Wake-on-LAN, then wait until the PC answers
+  lab-power shutdown <node>|all    graceful shutdown (Proxmox stops guests first)
+  lab-power full | eco | off       power modes: both on | node-02 only | Pi only
+
+Config: /etc/lab-power/hosts.conf (template: hosts.conf.example). The SSH key
+/etc/lab-power/id_ed25519 is limited on each PC to the forced command
+lab-power-agent (status, shutdown). Planned shutdowns silence that PC's alerts in
+Alertmanager; waking it removes the silence.
+"""
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+ETC = "/etc/lab-power"
+KEY = f"{ETC}/id_ed25519"
+NODES = ["node-01", "node-02"]
+MODES = {"full": {"node-01": True, "node-02": True},
+         "eco": {"node-01": False, "node-02": True},
+         "off": {"node-01": False, "node-02": False}}
+
+
+def load_conf():
+    conf = {}
+    for line in open(f"{ETC}/hosts.conf"):
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            conf[k.strip()] = v.strip()
+    return conf
+
+
+C = {}
+
+
+def ip(n): return C[f"{n.upper().replace('-', '')}_IP"]
+def mac(n): return C[f"{n.upper().replace('-', '')}_MAC"]
+
+
+def up(n):
+    return subprocess.run(["ping", "-c1", "-W1", ip(n)], capture_output=True).returncode == 0
+
+
+def agent(n, cmd, timeout=15):
+    r = subprocess.run(["ssh", "-i", KEY, "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
+                        "-o", "StrictHostKeyChecking=accept-new", "-o", f"UserKnownHostsFile={ETC}/known_hosts",
+                        f"root@{ip(n)}", cmd], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def say(msg): print(f"{time.strftime('%H:%M:%S')}  {msg}", flush=True)
+
+
+def wol(n):
+    pkt = b"\xff" * 6 + bytes.fromhex(mac(n).replace(":", "")) * 16
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    for _ in range(3):
+        for addr in ("255.255.255.255", C["LAN_BROADCAST"]):
+            for port in (9, 7):
+                s.sendto(pkt, (addr, port))
+        time.sleep(0.3)
+
+
+# --- Alertmanager silences (best effort: Alertmanager itself runs on node-02) ---------------
+def am(method, path, body=None):
+    req = urllib.request.Request(C["ALERTMANAGER_URL"] + path, method=method,
+                                 data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=5) as r:
+        data = r.read()
+        return json.loads(data) if data else None
+
+
+def silence(n):
+    now = datetime.now(timezone.utc)
+    try:
+        for name, value in (("host", n), ("id", f"node/{n}")):
+            am("POST", "/api/v2/silences", {
+                "matchers": [{"name": name, "value": value, "isRegex": False, "isEqual": True}],
+                "startsAt": now.isoformat(), "endsAt": (now + timedelta(days=14)).isoformat(),
+                "createdBy": "lab-power", "comment": f"{n} powered off on purpose by lab-power"})
+        say(f"{n}: alerts silenced while it is off")
+    except Exception as e:
+        say(f"{n}: could not silence alerts ({e.__class__.__name__}); expect alert messages")
+
+
+def unsilence(n):
+    try:
+        for s in am("GET", "/api/v2/silences") or []:
+            vals = {m["value"] for m in s["matchers"]}
+            if s["createdBy"] == "lab-power" and s["status"]["state"] == "active" and vals & {n, f"node/{n}"}:
+                am("DELETE", f"/api/v2/silence/{s['id']}")
+    except Exception:
+        pass  # Alertmanager not reachable yet; silences expire on their own
+
+
+# --- actions --------------------------------------------------------------------------------
+def wake(n):
+    if up(n):
+        say(f"{n}: already on")
+        unsilence(n)
+        return True
+    say(f"{n}: sending Wake-on-LAN")
+    wol(n)
+    t0 = time.time()
+    while time.time() - t0 < 240:
+        if up(n) and agent(n, "status")[0] == 0:
+            say(f"{n}: on and answering after {int(time.time() - t0)} s")
+            unsilence(n)
+            return True
+        time.sleep(4)
+    say(f"{n}: did not come back within 4 minutes (check power and cable)")
+    return False
+
+
+def shutdown(n):
+    if not up(n):
+        say(f"{n}: already off")
+        return True
+    silence(n)
+    rc, out = agent(n, "shutdown")
+    if rc != 0:
+        say(f"{n}: shutdown refused or failed: {out}")
+        return False
+    say(f"{n}: shutting down (guests are stopped cleanly first)")
+    t0 = time.time()
+    while time.time() - t0 < 360:
+        if not up(n):
+            say(f"{n}: off after {int(time.time() - t0)} s")
+            return True
+        time.sleep(4)
+    say(f"{n}: still answering after 6 minutes; check it")
+    return False
+
+
+def status():
+    for n in NODES:
+        if not up(n):
+            print(f"{n:8} OFF")
+            continue
+        rc, out = agent(n, "status")
+        print(f"{n:8} ON   " + (out.replace("\n", " | ") if rc == 0 else "(no answer from agent)"))
+
+
+def main(argv):
+    global C
+    if os.geteuid() != 0:
+        os.execvp("sudo", ["sudo", sys.argv[0]] + argv)
+    C = load_conf()
+    if not argv or argv[0] in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    cmd, arg = argv[0], (argv[1] if len(argv) > 1 else None)
+    targets = NODES if arg == "all" else [arg]
+    if cmd == "status":
+        status()
+    elif cmd in ("wake", "shutdown") and arg in NODES + ["all"]:
+        # shut down node-01 before node-02, wake node-02 (services) first
+        order = sorted(targets, reverse=(cmd == "wake"))
+        ok = all([(wake if cmd == "wake" else shutdown)(n) for n in order])
+        return 0 if ok else 1
+    elif cmd in MODES:
+        want = MODES[cmd]
+        ok = all([wake(n) for n in sorted(NODES, reverse=True) if want[n]] +
+                 [shutdown(n) for n in sorted(NODES) if not want[n]])
+        say(f"mode {cmd}: {'done' if ok else 'finished with problems'}")
+        return 0 if ok else 1
+    else:
+        print(__doc__.strip())
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

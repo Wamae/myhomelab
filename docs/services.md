@@ -60,7 +60,7 @@ installing a browser extension. 🧼
 | 🚦 Blocklists | 62 enabled blocklists, about 3.6 million unique domains |
 | 🏷️ Local DNS records | None yet |
 | 📦 Deployment | Native install (Pi-hole v6), not a container |
-| 🏠 DHCP | Pi-hole is the LAN's DHCP server (gateway `192.168.X.X`) |
+| 🏠 DHCP | Off. The router hands out addresses, in a range that no server uses, and names Pi-hole as the DNS server |
 
 **Blocklist clean-up (2026-10-23).** In Pi-hole v6 every list is either *block* or *allow*, and allow wins.
 42 blocklists had been added as *allow*, which unblocked about 1.37 million ad, tracker, phishing and

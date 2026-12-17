@@ -4,6 +4,7 @@
 
 | Date | Change |
 | --- | --- |
+| 2026-12-17 | **One DHCP server:** the router hands out addresses, in a range that no server uses. DHCP in Pi-hole is off; its DNS and ad blocking are unchanged. |
 | 2026-12-17 | **Deploy pipeline:** `just deploy` tests, plans and deploys with OpenTofu. The security check is the first app in it. See [Deploying changes](deploying.md). |
 | 2026-12-17 | **Daily security check:** the Pi looks for known vulnerabilities on every machine and in every app, and reports to Telegram at 08:00. See [Security](security.md). |
 | 2026-12-17 | **Hardening:** key-only SSH everywhere, the Proxmox firewall on both PCs, and encrypted copies of all secrets. See [Security](security.md). |

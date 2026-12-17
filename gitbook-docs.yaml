@@ -1,0 +1,12 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+version: 1
+site:
+  title: Wamae Docs
+  structure:
+    - type: space
+      key: space-homelab
+      title: Homelab
+      path: homelab
+      default: true
+      content:
+        directory: ./docs

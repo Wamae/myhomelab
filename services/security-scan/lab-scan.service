@@ -1,0 +1,34 @@
+[Unit]
+Description=Daily security check of the homelab, reported to Telegram
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/lab-scan
+User=lab-scan
+StateDirectory=lab-scan
+StateDirectoryMode=0700
+LoadCredential=ssh_key:/etc/lab-scan/ssh_key
+LoadCredential=telegram_token:/etc/lab-scan/telegram_token
+# Only Pi-hole's users may read this one, so systemd passes it in
+LoadCredential=pihole_versions:/etc/pihole/versions
+# Working space in memory: spares the SD card, gone after each run
+TemporaryFileSystem=/work:size=6G,mode=1777
+TimeoutStartSec=1h
+Nice=15
+IOSchedulingClass=idle
+MemoryMax=6500M
+OOMScoreAdjust=800
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=

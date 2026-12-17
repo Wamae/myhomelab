@@ -10,6 +10,7 @@ Nothing is reachable from the internet. These layers protect the lab from the in
 | 🔑 Key-only SSH | Every PC, the Pi and every container take SSH keys, not passwords |
 | 🧱 Proxmox firewall | Both PCs drop everything that isn't on the list below |
 | 🗝️ Central secrets | Encrypted copies in `secrets/`, made with SOPS and age |
+| 🔎 Daily security check | Looks for known vulnerabilities in everything that runs here, and reports to Telegram |
 
 ## 🧱 What may reach the PCs
 
@@ -24,6 +25,31 @@ Proxmox adds the SSH, web UI and cluster rules itself. Ours are in
 [`services/proxmox/cluster.fw`](https://github.com/Wamae/myhomelab/blob/main/services/proxmox/cluster.fw).
 Traffic to the containers is not filtered yet.
 
+## 🔎 Daily security check
+
+Every day at **08:00** the Pi compares what is installed with the known vulnerabilities and sends one Telegram message:
+what attackers are already using, what is new since yesterday, where the problems are, and which apps have updates.
+**It only reports.** Installing updates stays a decision.
+
+| Checked | How |
+| --- | --- |
+| Both PCs, the Pi and every running container | Their Debian package lists |
+| Every Docker image in use | The packages inside it |
+| Pi-hole, Tailscale and the main apps | The project's own security advisories on GitHub |
+
+- **The list of what is installed stays at home.** [Grype and Syft](https://github.com/anchore/grype) run on the Pi and
+  download the vulnerability database. GitHub only sees which projects are looked up.
+- **Little access.** The scanner has its own user on the Pi. Its SSH key can only ask a PC for package lists and images.
+- **Counting.** "Serious" means critical or high, with an update that fixes it. Many of these can't be used against this
+  lab, so treat the number as a to-do list, not as an alarm.
+- **Debian has the last word.** If Debian says its own package isn't affected, the report doesn't raise the alarm, even
+  when others are under attack.
+- **Blind spots.** Proxmox's own packages (the report only counts waiting updates), the Raspberry Pi kernel, containers
+  that are switched off, the router, and mistakes in settings.
+
+Run it now with `just scan`. If it fails, Telegram says so, and the reason is in `journalctl -u lab-scan` on the Pi.
+Code: [`services/security-scan/`](https://github.com/Wamae/myhomelab/tree/main/services/security-scan), deployed with [OpenTofu](deploying.md).
+
 ## 🗝️ Working with secrets
 
 Run these on the Mac, from the repo:
@@ -34,6 +60,9 @@ scripts/lab-secrets pull             # save the live files again, encrypted
 scripts/lab-secrets edit n8n.env     # change one, then…
 scripts/lab-secrets push n8n.env     # …write it to its container and restart the service
 ```
+
+> 💡 The Telegram token is used in more than one place. After changing it, push both `telegram-token` and `scan-token`, and
+> update it in n8n.
 
 > ❗ The age private key opens all of them. It is never in git, so keep a copy in the password manager:
 > without it the encrypted copies are useless.

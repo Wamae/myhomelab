@@ -1,0 +1,14 @@
+{
+  "pi_name": "node-03",
+  "pcs": { "node-01": "192.168.X.X", "node-02": "192.168.X.X" },
+  "telegram_chat_id": "<numeric chat id>",
+  "images": {
+    "ghcr.io/gethomepage/homepage": "gethomepage/homepage",
+    "n8nio/n8n": "n8n-io/n8n",
+    "grafana/grafana": "grafana/grafana",
+    "prom/prometheus": "prometheus/prometheus",
+    "prom/alertmanager": "prometheus/alertmanager",
+    "prom/blackbox-exporter": "prometheus/blackbox_exporter",
+    "prompve/prometheus-pve-exporter": "prometheus-pve/prometheus-pve-exporter"
+  }
+}

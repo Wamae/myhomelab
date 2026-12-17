@@ -1,0 +1,45 @@
+#!/bin/sh
+# lab-scan-agent: forced SSH command for the Pi's scan key on each Proxmox PC
+# (installed as /usr/local/sbin/lab-scan-agent). Read-only. Accepts only:
+#   inventory             package lists of this PC and its running containers, as a tar stream
+#   image <ctid> <id>     one Docker image from a container, as a tar stream
+set -eu
+set -f
+# shellcheck disable=SC2086
+set -- ${SSH_ORIGINAL_COMMAND:-}
+
+collect() {  # collect <folder> [command prefix…]
+  d=$1; shift
+  mkdir -p "$d/etc" "$d/var/lib/dpkg"
+  "$@" cat /etc/os-release > "$d/etc/os-release"
+  "$@" cat /var/lib/dpkg/status > "$d/var/lib/dpkg/status"
+}
+
+case "${1:-}" in
+  inventory)
+    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+    host=$(hostname)
+    collect "$tmp/$host"
+    uname -r > "$tmp/$host/kernel-running"
+    (set +f; ls /boot/vmlinuz-*) 2>/dev/null | sort -V | tail -1 | sed 's|.*/vmlinuz-||' > "$tmp/$host/kernel-installed"
+    apt-get -s dist-upgrade 2>/dev/null | awk '/^Inst / && /Proxmox/ {print $2}' > "$tmp/$host/proxmox-updates"
+    : > "$tmp/images.tsv"
+    pct list | awk 'NR>1 && $2=="running" {print $1, $NF}' | while read -r id name; do
+      collect "$tmp/$name" pct exec "$id" -- < /dev/null
+      pct exec "$id" -- sh -c 'command -v docker >/dev/null || exit 0
+        for c in $(docker ps -q); do docker inspect -f "{{.Name}} {{.Config.Image}} {{.Image}}" "$c"; done' < /dev/null |
+        awk -v OFS='\t' -v id="$id" -v ct="$name" '{sub("^/", "", $1); print id, ct, $1, $2, $3}' >> "$tmp/images.tsv"
+    done
+    tar -C "$tmp" -cf - .
+    ;;
+  image)
+    if ! echo "${2:-}" | grep -qxE '[0-9]{3,9}' || ! echo "${3:-}" | grep -qxE 'sha256:[0-9a-f]{64}'; then
+      echo denied >&2; exit 2
+    fi
+    exec pct exec "$2" -- docker save "$3" < /dev/null
+    ;;
+  *)
+    logger -t lab-scan "denied: ${SSH_ORIGINAL_COMMAND:-<none>}"
+    echo denied >&2; exit 2
+    ;;
+esac

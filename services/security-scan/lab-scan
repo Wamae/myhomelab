@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""Daily security check of the homelab, reported to Telegram. Runs on the Pi.
+
+1. Collects package lists (PCs, containers, the Pi) and the Docker images in use.
+2. Matches them against known vulnerabilities with Syft and Grype. Both run on the Pi, so the
+   list of what is installed never leaves the house; only the vulnerability database is downloaded.
+3. Compares apps that packages don't cover (Pi-hole, …) with the project's GitHub security advisories.
+4. Sends one message. It changes nothing on any machine.
+
+Usage: lab-scan [--print | --check]
+  --print   show the message, don't send it or remember the results
+  --check   quick self-test: tools, PCs and Telegram (run as root)
+"""
+import datetime, html, io, json, os, re, shutil, subprocess, sys, tarfile, time, traceback
+import urllib.error, urllib.parse, urllib.request
+from collections import defaultdict
+from pathlib import Path
+
+CONF = json.loads(Path(os.environ.get("LAB_SCAN_CONF", "/etc/lab-scan/config.json")).read_text())
+STATE = Path(os.environ.get("STATE_DIRECTORY", "/var/lib/lab-scan"))
+WORK = Path(os.environ.get("LAB_SCAN_WORK", "/work"))          # tmpfs: spares the SD card
+CREDS = Path(os.environ.get("CREDENTIALS_DIRECTORY", "/etc/lab-scan"))
+SERIOUS = ("Critical", "High")
+ENV = {**os.environ, "TMPDIR": str(WORK), "HOME": str(WORK), "GRYPE_DB_CACHE_DIR": str(WORK / "db"),
+       "GRYPE_CHECK_FOR_APP_UPDATE": "false", "SYFT_CHECK_FOR_APP_UPDATE": "false"}
+
+
+def run(*cmd, **kw):
+    return subprocess.run(cmd, check=True, env=ENV, stdout=kw.pop("stdout", subprocess.PIPE),
+                          stderr=subprocess.PIPE, timeout=kw.pop("timeout", 1200), **kw).stdout
+
+
+def agent(host, command, **kw):
+    return run("ssh", "-i", str(CREDS / "ssh_key"), "-o", "BatchMode=yes", "-o", "IdentitiesOnly=yes",
+               "-o", "ConnectTimeout=10", "-o", "UserKnownHostsFile=/etc/lab-scan/known_hosts",
+               f"root@{host}", command, stdin=subprocess.DEVNULL, **kw)
+
+
+def fetch(url, cache=None):
+    """GET JSON. With `cache`, fall back to the last good copy if the site doesn't answer."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "lab-scan", "Accept": "application/json"})
+        data = json.load(urllib.request.urlopen(req, timeout=30))
+        if cache:
+            cache.write_text(json.dumps(data))
+        return data
+    except (OSError, ValueError):
+        if cache and cache.exists():
+            return json.loads(cache.read_text())
+        raise
+
+
+def version(text):
+    return tuple(int(n) for n in re.findall(r"\d+", text.split("-")[0])[:4])
+
+
+def number(tag):
+    """'v3.17.0' and 'n8n@3.6.6' -> the version itself"""
+    found = re.search(r"\d+\.\d[\w.\-]*", tag)
+    return found[0] if found else tag
+
+
+def affected(installed, ranges):
+    """Is `installed` inside a GitHub advisory range such as '>= 2.0.0, <= 2.5.0'?"""
+    v, low, hit = version(installed), None, False
+    pad = lambda a: a + (0,) * (4 - len(a))
+    for op, num in re.findall(r"(<=|>=|<|>|=)\s*v?(\d[\w.\-]*)", ranges or ""):
+        n, w = pad(version(num)), pad(v)
+        if op in (">=", ">"):
+            low = w >= n if op == ">=" else w > n
+        elif op == "=":
+            hit |= w == n
+        else:
+            hit |= (low is not False) and (w < n if op == "<" else w <= n)
+            low = None
+    return hit
+
+
+class Report:
+    def __init__(self):
+        self.vulns = defaultdict(dict)   # target -> id -> details
+        self.notes, self.problems = [], []
+
+    def add(self, target, vid, severity, what, fix, kev=False, epss=0.0):
+        old = self.vulns[target].get(vid)
+        if old:
+            old["what"] |= {what}
+            old["fix"] = old["fix"] or fix
+            return
+        self.vulns[target][vid] = dict(severity=severity, what={what}, fix=fix, kev=kev, epss=epss)
+
+
+def collect(rep):
+    """Unpack package lists into WORK/hosts and return the images in use."""
+    hosts, images = WORK / "hosts", {}
+    hosts.mkdir(parents=True, exist_ok=True)
+    me = hosts / CONF["pi_name"]
+    for f in ("etc/os-release", "var/lib/dpkg/status"):
+        (me / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(Path("/") / f, me / f)
+    for name, ip in CONF["pcs"].items():
+        try:
+            raw = agent(ip, "inventory", timeout=300)
+        except subprocess.SubprocessError:
+            rep.problems.append(f"{name} didn't answer, so it and its containers were not checked")
+            continue
+        tarfile.open(fileobj=io.BytesIO(raw)).extractall(hosts, filter="data")
+        for line in (hosts / "images.tsv").read_text().splitlines():
+            ctid, ct, container, ref, image_id = line.split("\t")
+            images[(ct, container)] = dict(host=ip, ctid=ctid, ref=ref, id=image_id)
+        (hosts / "images.tsv").unlink()
+        kernel = {k: (hosts / name / f"kernel-{k}").read_text().strip() for k in ("running", "installed")}
+        if kernel["installed"] and kernel["running"] != kernel["installed"]:
+            rep.notes.append(f"{name} needs a restart to use its newer kernel")
+        pve = len((hosts / name / "proxmox-updates").read_text().split())
+        if pve:
+            rep.notes.append(f"{name}: {pve} Proxmox updates waiting (Proxmox doesn't publish which are security fixes)")
+    return hosts, images
+
+
+def sboms(rep, images):
+    """List an image's contents once, then reuse the list until the image changes."""
+    store = STATE / "sbom"
+    store.mkdir(exist_ok=True)
+    wanted = {}
+    for (ct, container), i in images.items():
+        sbom = store / (i["id"].split(":")[1] + ".json")
+        if not sbom.exists():
+            tar = WORK / "image.tar"
+            try:
+                with tar.open("wb") as out:
+                    agent(i["host"], f"image {i['ctid']} {i['id']}", stdout=out)
+                run("syft", "scan", f"docker-archive:{tar}", "-o", f"syft-json={sbom}.tmp", "-q")
+                Path(f"{sbom}.tmp").rename(sbom)
+            except subprocess.SubprocessError:
+                rep.problems.append(f"{container}: its image could not be read")
+                continue
+            finally:
+                tar.unlink(missing_ok=True)
+        wanted[f"{ct}/{container}"] = sbom
+    for old in store.iterdir():
+        if old not in wanted.values() and not rep.problems:
+            old.unlink()
+    return wanted
+
+
+def grype(rep, target, source):
+    found = json.loads(run("grype", source, "-o", "json", "-q"))
+    for m in found["matches"]:
+        v, a = m["vulnerability"], m["artifact"]
+        cve = next((r["id"] for r in m.get("relatedVulnerabilities", []) if r["id"].startswith("CVE")), v["id"])
+        details = [v] + m.get("relatedVulnerabilities", [])
+        rep.add(target, cve, v["severity"], a["name"], v["fix"]["state"] == "fixed",
+                kev=any(d.get("knownExploited") for d in details),
+                epss=max([e.get("epss", 0) for d in details for e in d.get("epss") or []] or [0]))
+
+
+def apps(rep, hosts, images):
+    """Advisories and newer releases for apps, straight from each project on GitHub."""
+    installed = []
+    for container, ref in {(c, i["ref"]) for (_, c), i in images.items()}:
+        name, _, tag = ref.rpartition(":")
+        if name in CONF["images"] and version(tag):
+            ct = next(ct for ct, c in images if c == container)
+            installed.append((f"{ct}/{container}", container, CONF["images"][name], tag.lstrip("v")))
+    try:
+        versions = dict(re.findall(r"^(\w+)=v?([\d.]+)", (CREDS / "pihole_versions").read_text(), re.M))
+        for part in ("core", "web", "FTL"):
+            repo = "pi-hole/" + ("pi-hole" if part == "core" else part)
+            installed.append(("Pi-hole", f"Pi-hole {part}", repo, versions[f"{part.upper()}_VERSION"]))
+    except (OSError, KeyError):
+        rep.problems.append("Pi-hole: its version could not be read")
+    status = (hosts / CONF["pi_name"] / "var/lib/dpkg/status").read_text()
+    ts = re.search(r"^Package: tailscale\n(?:.+\n)*?Version: ([\d.]+)", status, re.M)
+    if ts:
+        installed.append(("Tailscale", "Tailscale", "tailscale/tailscale", ts[1]))
+    cache = STATE / "github"
+    cache.mkdir(exist_ok=True)
+    outdated = []
+    for target, label, repo, have in installed:
+        key = repo.replace("/", "_")
+        try:
+            for adv in fetch(f"https://api.github.com/repos/{repo}/security-advisories?state=published&per_page=100",
+                             cache / f"{key}-advisories.json"):
+                if any(affected(have, x.get("vulnerable_version_range")) for x in adv["vulnerabilities"]):
+                    rep.add(target, adv.get("cve_id") or adv["ghsa_id"], (adv["severity"] or "unknown").capitalize(), label, True)
+            latest = fetch(f"https://api.github.com/repos/{repo}/releases/latest", cache / f"{key}-latest.json")["tag_name"]
+            latest = number(latest)
+            if version(latest) > version(have):
+                outdated.append((target, label, have, latest))
+        except (OSError, ValueError, KeyError):
+            rep.problems.append(f"{label}: GitHub didn't answer")
+    return outdated
+
+
+def message(rep, outdated, known):
+    esc = html.escape
+    link = lambda i: f'<a href="https://{"github.com/advisories" if i.startswith("GHSA") else "nvd.nist.gov/vuln/detail"}/{i}">{i}</a>'
+    today = datetime.date.today()
+    out = [f"🛡️ <b>Security check</b> · {today:%a} {today.day} {today:%b}"]
+    everything = {i: (t, v) for t, vs in rep.vulns.items() for i, v in vs.items()}
+    where = defaultdict(list)
+    for t, vs in rep.vulns.items():
+        for i in vs:
+            where[i].append(t)
+    parts = lambda i: ", ".join(sorted({w for t in where[i] for w in rep.vulns[t][i]["what"]}, key=lambda w: (len(w), w))[:2])
+    rows = {t: [v for v in vs.values() if v["severity"] in SERIOUS and v["fix"]] for t, vs in rep.vulns.items()}
+    total = {i for t, vs in rep.vulns.items() for i, v in vs.items() if v["severity"] in SERIOUS and v["fix"]}
+    crit = {i for i in total if any(rep.vulns[t][i]["severity"] == "Critical" for t in where[i])}
+    out.append(f"<b>{len(total)}</b> serious issues can be fixed by updating ({len(crit)} critical)." if total
+               else "✅ No serious issues that an update would fix.")
+
+    # Debian marks an issue Negligible when its own build isn't affected, even if others are under attack
+    hit = {i: sorted(t for t in ts if rep.vulns[t][i]["kev"] and rep.vulns[t][i]["severity"] != "Negligible") for i, ts in where.items()}
+    kev = sorted(i for i in hit if hit[i])
+    if kev:
+        out.append("🚨 <b>Attackers are using these</b>\n" + "\n".join(
+            f"• {link(i)} · {esc(parts(i))} on {esc(', '.join(hit[i]))}"
+            + (" · update available" if any(rep.vulns[t][i]["fix"] for t in hit[i]) else " · no fix yet") for i in kev[:6])
+            + (f"\n• …and {len(kev) - 6} more" if len(kev) > 6 else ""))
+
+    if known is not None:
+        new = sorted(total - known, key=lambda i: (i not in crit, -everything[i][1]["epss"]))
+        if new:
+            out.append(f"🆕 <b>New since the last check: {len(new)}</b>\n" + "\n".join(
+                f"• {link(i)} · {esc(parts(i))} on {esc(', '.join(sorted(where[i])[:3]))}"
+                for i in new[:6]) + (f"\n• …and {len(new) - 6} more" if len(new) > 6 else ""))
+        gone = len(known - total)
+        out.append(("" if new else "No new issues since the last check. ") + (f"✅ {gone} fixed." if gone else "") or "")
+
+    if total:
+        out.append("📍 <b>Where</b> (critical / high)\n" + "\n".join(
+            f"• {esc(t)}: {sum(v['severity'] == 'Critical' for v in r)} / {sum(v['severity'] == 'High' for v in r)}"
+            for t, r in sorted(rows.items(), key=lambda x: (-sum(v["severity"] == "Critical" for v in x[1]), -len(x[1]))) if r))
+    if outdated:
+        out.append("⬆️ <b>App updates</b>\n" + "\n".join(f"• {esc(l)}: {esc(h)} → {esc(n)}" for _, l, h, n in sorted(outdated)))
+    if rep.notes:
+        out.append("ℹ️ " + "\nℹ️ ".join(map(esc, rep.notes)))
+    if rep.problems:
+        out.append("⚠️ <b>Not checked</b>\n" + "\n".join("• " + esc(p) for p in rep.problems))
+    return "\n\n".join(filter(None, out)), total
+
+
+def send(text):
+    while len(text) > 4000:                      # Telegram's limit is 4096
+        text = text[:text.rstrip().rfind("\n")]
+    body = urllib.parse.urlencode(dict(chat_id=CONF["telegram_chat_id"], text=text, parse_mode="HTML",
+                                       disable_web_page_preview="true")).encode()
+    token = (CREDS / "telegram_token").read_text().strip()
+    for attempt in range(5):
+        try:
+            urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", body, timeout=30).read()
+            return
+        except OSError as e:                     # never let the URL, which holds the token, reach the log
+            reason = f"HTTP {e.code}" if isinstance(e, urllib.error.HTTPError) else type(e).__name__
+            time.sleep(60 * attempt + 5)
+    raise RuntimeError(f"Telegram did not accept the message: {reason}")
+
+
+def check():
+    for tool in ("grype", "syft"):
+        print("ok ", run(tool, "--version").decode().strip())
+    for name, ip in CONF["pcs"].items():
+        machines = {m.name.split("/")[1] for m in tarfile.open(fileobj=io.BytesIO(agent(ip, "inventory"))) if m.name.endswith("/status")}
+        print("ok ", name, "lists", ", ".join(sorted(machines)))
+    token = (CREDS / "telegram_token").read_text().strip()
+    try:
+        urllib.request.urlopen(f"https://api.telegram.org/bot{token}/getMe", timeout=30).read()
+    except OSError:
+        sys.exit("Telegram doesn't accept the token: lab-secrets push scan-token")
+    print("ok  Telegram accepts the token")
+
+
+def main():
+    dry = "--print" in sys.argv
+    rep, last = Report(), STATE / "last.json"
+    hosts, images = collect(rep)
+    wanted = sboms(rep, images)
+    run("grype", "db", "update", "-q")
+    for folder in sorted(hosts.iterdir()):
+        grype(rep, folder.name, f"dir:{folder}")
+    for target, sbom in wanted.items():
+        grype(rep, target, f"sbom:{sbom}")
+    outdated = apps(rep, hosts, images)
+    known = set(json.loads(last.read_text())) if last.exists() else None
+    text, total = message(rep, outdated, known)
+    details = [dict(target=t, id=i, **{**v, "what": sorted(v["what"])}) for t, vs in rep.vulns.items() for i, v in vs.items()]
+    (STATE / "details.json").write_text(json.dumps(details))
+    if dry:
+        print(text)
+        return
+    send(text)
+    if not rep.problems:                         # a partial check must not make old issues look new tomorrow
+        last.write_text(json.dumps(sorted(total)))
+
+
+if __name__ == "__main__":
+    try:
+        check() if "--check" in sys.argv else main()
+    except Exception as error:
+        traceback.print_exc()
+        if isinstance(error, subprocess.CalledProcessError):
+            print(error.stderr.decode(errors="replace")[-2000:], file=sys.stderr)
+        if not sys.argv[1:]:
+            send("⚠️ <b>Security check failed today</b>\nDetails on the Pi: <code>journalctl -u lab-scan</code>")
+        sys.exit(1)

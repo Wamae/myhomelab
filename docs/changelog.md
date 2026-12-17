@@ -4,6 +4,8 @@
 
 | Date | Change |
 | --- | --- |
+| 2026-12-17 | **Deploy pipeline:** `just deploy` tests, plans and deploys with OpenTofu. The security check is the first app in it. See [Deploying changes](deploying.md). |
+| 2026-12-17 | **Daily security check:** the Pi looks for known vulnerabilities on every machine and in every app, and reports to Telegram at 08:00. See [Security](security.md). |
 | 2026-12-17 | **Hardening:** key-only SSH everywhere, the Proxmox firewall on both PCs, and encrypted copies of all secrets. See [Security](security.md). |
 | 2026-12-17 | **README shortened** to a visual overview; the details moved to `docs/`. |
 | 2026-12-17 | **20 more alerts** to Telegram: restarts after a power cut, internet outages, stopped containers, quorum, replication, disk health (SMART), memory, CPU and more, with unit tests. Severity now shows as 🚨, ⚠️ or ℹ️. |

@@ -12,8 +12,10 @@ In rough order:
 - [ ] 🏎️ Gigabit for both PCs: they link at 100 Mb/s. Try a known-good Cat5e/Cat6 cable, then another port
 - [ ] 🗄️ A media share
 - [ ] ☁️ An offsite backup
-- [ ] 🏗️ OpenTofu and Ansible, so a node can be rebuilt with one command
+- [ ] 🏗️ Move the other services to the OpenTofu pipeline, then add Ansible, so a node can be rebuilt with one command
+- [ ] 📶 A separate Wi-Fi network for smart devices, blocked from the rest of the house and monitored
 - [ ] 🧪 An isolated lab network for experiments
+- [x] 🔎 Daily vulnerability check to Telegram, deployed with OpenTofu (2026-12-17)
 - [x] 🔐 Key-only SSH, Proxmox firewall and encrypted secrets (2026-12-17)
 - [x] 🌐 HTTPS for every service (2026-12-04)
 - [x] 🛡️ High availability (2026-12-04)

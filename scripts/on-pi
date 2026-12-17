@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs a command on the Pi, with its address and key from private/secrets-targets.conf.
+set -eu
+cd "$(dirname "$0")/.."
+awk '$1 == "scan-token" { print $2, $3 }' private/secrets-targets.conf | {
+  read -r key host
+  exec ssh -n -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=10 -i "$HOME/.ssh/$key" "$host" "$@"
+}

@@ -1,0 +1,8 @@
+# Copy to private/tofu/homelab.tfvars and fill in. host_key: the first two words of
+# /etc/ssh/ssh_host_ecdsa_key.pub on each machine (OpenTofu asks for ECDSA before ED25519).
+pi = { host = "192.168.X.X", user = "<user>", key = "~/.ssh/<key>", host_key = "ecdsa-sha2-nistp256 <key>" }
+pcs = {
+  node-01 = { host = "192.168.X.X", user = "root", key = "~/.ssh/<key>", host_key = "ecdsa-sha2-nistp256 <key>" }
+  node-02 = { host = "192.168.X.X", user = "root", key = "~/.ssh/<key>", host_key = "ecdsa-sha2-nistp256 <key>" }
+}
+telegram_chat_id = "<numeric chat id>"

@@ -17,6 +17,7 @@
 
 ## How it is built
 
+* [Deploying changes](deploying.md "Deploying changes")
 * [Cluster and network](cluster.md "Cluster and network")
 * [Hardware](hardware.md "Hardware")
 * [Security](security.md "Security")

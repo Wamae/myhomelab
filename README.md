@@ -47,7 +47,7 @@ survive a PC dying, and message me on Telegram when something breaks.
 </tr>
 </table>
 
-Also running: 🗞️ an **[n8n news digest](docs/services.md)** to Telegram at 07:00 and 19:00, and 🌱 some personal apps.
+Also running: 🗞️ an **[n8n news digest](docs/services.md)** to Telegram at 07:00 and 19:00, a 🔎 **[daily security check](docs/security.md)** at 08:00, and 🌱 some personal apps. Changes go out through a 🏗️ **[deploy pipeline](docs/deploying.md)** built on OpenTofu.
 
 ## 🩹 When something breaks
 

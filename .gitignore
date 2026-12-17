@@ -16,3 +16,9 @@ services/**/remediator-keys/
 
 # macOS Finder metadata
 .DS_Store
+
+# OpenTofu working files (the state itself is in private/)
+.terraform/
+*.tfstate*
+*.tfvars
+__pycache__/

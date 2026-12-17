@@ -10,6 +10,7 @@ The details behind the [README](https://github.com/Wamae/myhomelab/blob/main/REA
 | 🚨 Understand an alert | [Monitoring and alerts](monitoring.md) |
 | 🧰 Fix something | [Day-to-day operations](operations.md) |
 | 🔐 Connect from outside, or add a device | [Remote access](remote-access.md) |
+| 🏗️ Deploy a change | [Deploying changes](deploying.md) |
 | 🚀 See how a service is set up | [Services](services.md) |
 | 🛡️ Know what happens when a PC dies | [High availability](high-availability.md) |
 | 🧊 Look up the cluster and network | [Cluster and network](cluster.md) |

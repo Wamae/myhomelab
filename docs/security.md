@@ -7,7 +7,7 @@ Nothing is reachable from the internet. These layers protect the lab from the in
 | Layer | What it does |
 | --- | --- |
 | 🌐 No open ports | The router forwards nothing; [remote access](remote-access.md) is Tailscale only |
-| 🔑 Key-only SSH | Every PC, the Pi and every container take SSH keys, not passwords. One device is still being moved to a key |
+| 🔑 Key-only SSH | Every PC, the Pi and every container take SSH keys, not passwords |
 | 🧱 Proxmox firewall | Both PCs drop everything that isn't on the list below |
 | 🗝️ Central secrets | Encrypted copies in `secrets/`, made with SOPS and age |
 

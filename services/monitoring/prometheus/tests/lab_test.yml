@@ -14,7 +14,7 @@ tests:
       - { series: 'pve_onboot_status{id="lxc/104",node="node-01"}', values: '0x21' }
       - { series: 'pve_guest_info{id="lxc/102",name="n8n",instance="node-01"}', values: '1x21' }
       - { series: 'pve_guest_info{id="lxc/102",name="n8n",instance="node-02"}', values: '1x21' }
-      - { series: 'pve_guest_info{id="lxc/104",name="personal-app-build",instance="node-01"}', values: '1x21' }
+      - { series: 'pve_guest_info{id="lxc/104",name="spare",instance="node-01"}', values: '1x21' }
     alert_rule_test:
       - { eval_time: 4m, alertname: GuestDown, exp_alerts: [] }
       - eval_time: 10m
@@ -117,7 +117,7 @@ tests:
     alert_rule_test:
       - { eval_time: 13m, alertname: InternetWasDown, exp_alerts: [] }
 
-  - name: container memory and disk, and errors in Personal apps
+  - name: container memory and disk
     interval: 1m
     input_series:
       - { series: 'pve_memory_usage_bytes{id="lxc/101",instance="node-01"}', values: '95x30' }
@@ -125,8 +125,6 @@ tests:
       - { series: 'pve_disk_usage_bytes{id="lxc/101",instance="node-01"}', values: '50x30' }
       - { series: 'pve_disk_size_bytes{id="lxc/101",instance="node-01"}', values: '100x30' }
       - { series: 'pve_guest_info{id="lxc/101",name="monitoring",instance="node-01"}', values: '1x30' }
-      - { series: 'personal_app_http_requests_total{route="/",status="500"}', values: '0+1x30' }
-      - { series: 'personal_app_http_requests_total{route="/readyz",status="503"}', values: '0+2x30' }
     alert_rule_test:
       - eval_time: 20m
         alertname: GuestMemoryHigh
@@ -134,8 +132,3 @@ tests:
           - exp_labels: { severity: warning, id: lxc/101, name: monitoring }
             exp_annotations: { summary: "Container monitoring is using 95% of its memory" }
       - { eval_time: 20m, alertname: GuestDiskHigh, exp_alerts: [] }
-      - eval_time: 20m
-        alertname: PersonalAppErrors
-        exp_alerts:
-          - exp_labels: { severity: warning }
-            exp_annotations: { summary: "Personal apps returned 10 server errors in 10 minutes" }

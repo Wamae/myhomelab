@@ -33,20 +33,6 @@ groups:
 
   - name: notify-only
     rules:
-      - alert: PersonalAppDown
-        expr: probe_success{job="personal-app"} == 0
-        for: 2m
-        labels: { severity: critical }
-        annotations:
-          summary: "Personal apps /readyz is failing: the app or its database is down"
-
-      - alert: PersonalAppBackupStale
-        expr: time() - personal_app_backup_last_success_timestamp_seconds > 26 * 3600
-        for: 15m
-        labels: { severity: warning }
-        annotations:
-          summary: "Personal apps has had no successful backup for over 26 hours"
-
       - alert: HostUnreachable
         expr: probe_success{job="ssh"} == 0
         for: 2m   # fires before NodeExporterDown and suppresses it (inhibit rule)
@@ -246,12 +232,6 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "{{ $labels.host }} clock is not synchronised"
-
-      - alert: PersonalAppErrors
-        expr: sum(increase(personal_app_http_requests_total{status=~"5..", route!~"/(healthz|readyz)"}[10m])) > 3
-        labels: { severity: warning }
-        annotations:
-          summary: "Personal apps returned {{ $value | humanize }} server errors in 10 minutes"
 
   # severity info = news, not a problem: one message, no "resolved" follow-up.
   - name: info

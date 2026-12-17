@@ -62,6 +62,3 @@ inhibit_rules:
   # The Pi being off already explains the missing quorum vote
   - source_matchers: ['alertname="HostUnreachable"', 'host="node-03"']
     target_matchers: ['alertname="QuorumDeviceDown"']
-  # If Personal apps is down, its metrics are missing too
-  - source_matchers: ['alertname="PersonalAppDown"']
-    target_matchers: ['alertname="ScrapeTargetDown"', 'job="personal-app-app"']

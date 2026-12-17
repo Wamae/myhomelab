@@ -1,0 +1,18 @@
+# 🗺️ Roadmap
+
+[🏠 README](../README.md) · [📚 All docs](README.md)
+
+In rough order:
+
+- [ ] 🔌 Recover by itself after a power cut, and warn when monitoring itself is down
+- [ ] 🛟 Backups to a separate disk, then a timed restore drill
+- [ ] 🔋 A UPS for the PCs, the Pi and the router
+- [ ] 🔐 Hardening: key-only SSH, Proxmox firewall, 2FA, central secrets
+- [ ] 🚫 A second DNS server, so Pi-hole isn't a single point of failure
+- [ ] 🏎️ Gigabit for both PCs: they link at 100 Mb/s. Try a known-good Cat5e/Cat6 cable, then another port
+- [ ] 🗄️ A media share
+- [ ] ☁️ An offsite backup
+- [ ] 🏗️ OpenTofu and Ansible, so a node can be rebuilt with one command
+- [ ] 🧪 An isolated lab network for experiments
+- [x] 🌐 HTTPS for every service (2026-12-04)
+- [x] 🛡️ High availability (2026-12-04)

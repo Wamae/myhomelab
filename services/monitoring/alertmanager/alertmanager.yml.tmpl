@@ -1,6 +1,6 @@
 # Every alert goes to Telegram; alerts with a `remediate` label also go to the remediator.
 # The Telegram bot token is read from a file (secrets/telegram_token), never from this repo.
-# Template: deploy writes alertmanager.yml with ${TELEGRAM_CHAT_ID} filled in (see README, Alerting).
+# Template: deploy writes alertmanager.yml with ${TELEGRAM_CHAT_ID} filled in (see docs/monitoring.md).
 route:
   receiver: telegram
   group_by: [alertname, host]

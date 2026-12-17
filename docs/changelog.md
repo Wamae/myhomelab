@@ -1,0 +1,21 @@
+# 📝 Changelog
+
+[🏠 README](../README.md) · [📚 All docs](README.md)
+
+| Date | Change |
+| --- | --- |
+| 2026-12-17 | **README shortened** to a visual overview; the details moved to `docs/`. |
+| 2026-12-17 | **20 more alerts** to Telegram: restarts after a power cut, internet outages, stopped containers, quorum, replication, disk health (SMART), memory, CPU and more, with unit tests. Severity now shows as 🚨, ⚠️ or ℹ️. |
+| 2026-12-04 | **Personal apps** hosted in CT 103, with HA, monitoring and a Homepage tile. |
+| 2026-12-04 | **High availability:** Homepage, monitoring and n8n fail over to node-01 (planned move 56 s, crash 167 s) and return to node-02. Proxmox metrics now come from both nodes; host alerts fire before service alerts. |
+| 2026-12-04 | **Remote access is Tailscale.** The ISP line is behind CGNAT, so the WireGuard port-forward could never work; WireGuard retired. The Pi is a Tailscale subnet router with DNS through Pi-hole. |
+| 2026-12-04 | **HTTPS everywhere on the tailnet.** `tailscale serve` gives Homepage, Grafana, n8n, Pi-hole and both Proxmox UIs Let's Encrypt certificates. Pi-hole's own web server moved to port 80 only. |
+| 2026-12-04 | **`lab-power`** on the Pi: status, Wake-on-LAN, graceful shutdown, Full/Eco/Off modes, alert silencing. Tested from full power-off and from the phone. |
+| 2026-12-04 | Router port mapping removed: **no inbound ports at all**. |
+| 2026-12-04 | Devices moved; nothing changed. Self-healing now restarts `tailscaled` instead of WireGuard. |
+| 2026-11-30 | **n8n news digest** to Telegram at 07:00 and 19:00. |
+| 2026-11-30 | **Alerting and self-healing:** Alertmanager → Telegram, blackbox probes, remediator with whitelisted restarts. |
+| 2026-11-30 | **Monitoring:** Prometheus, Grafana, pve-exporter, node_exporter on all devices. |
+| 2026-11-30 | **Homepage** landing page; scrolling GIFs of the services in this README. |
+| 2026-10-23 | Pi-hole fixed: 42 blocklists had been added as allowlists. |
+| 2026-10-22 | Cluster `homebase` built: two Proxmox nodes on ZFS plus the Pi as quorum device. |

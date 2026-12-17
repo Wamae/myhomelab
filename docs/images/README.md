@@ -1,6 +1,6 @@
 # 🖼️ Images
 
-Animated screenshots (GIFs that scroll through each page) used in the root [`README.md`](../../README.md). Keep them **landscape** (about 5:2,
+Animated screenshots (GIFs that scroll through each page) used in the root [`README.md`](../../README.md) and the docs pages. `overview.svg` is the drawn overview. Keep them **landscape** (about 5:2,
 for example 1000 px wide) and under about 500 KB so the README stays fast on mobile. 📐
 
 | File | Used by | Status |

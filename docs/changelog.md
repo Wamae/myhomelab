@@ -4,6 +4,7 @@
 
 | Date | Change |
 | --- | --- |
+| 2026-12-17 | **Hardening:** key-only SSH everywhere, the Proxmox firewall on both PCs, and encrypted copies of all secrets. See [Security](security.md). |
 | 2026-12-17 | **README shortened** to a visual overview; the details moved to `docs/`. |
 | 2026-12-17 | **20 more alerts** to Telegram: restarts after a power cut, internet outages, stopped containers, quorum, replication, disk health (SMART), memory, CPU and more, with unit tests. Severity now shows as 🚨, ⚠️ or ℹ️. |
 | 2026-12-04 | **Personal apps** hosted on the servers, with HA and monitoring. |

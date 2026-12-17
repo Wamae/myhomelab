@@ -19,6 +19,7 @@
 
 * [Cluster and network](cluster.md "Cluster and network")
 * [Hardware](hardware.md "Hardware")
+* [Security](security.md "Security")
 
 ## Project
 

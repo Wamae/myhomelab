@@ -1,0 +1,20 @@
+# /etc/pve/firewall/cluster.fw (shared by both PCs). Each PC also needs "enable: 1" under [OPTIONS]
+# in /etc/pve/nodes/<node>/host.fw. Emergency off switch, on the PC itself: pve-firewall stop
+# Firewall for the Proxmox hosts. Everything not allowed below is dropped.
+# Proxmox itself also allows, from the home network: SSH, web UI, consoles, migration and cluster traffic.
+[OPTIONS]
+enable: 1
+policy_in: DROP
+policy_out: ACCEPT
+
+[IPSET apps] # containers with no business on the hosts
+192.168.X.X # n8n
+192.168.X.X # personal apps
+
+[IPSET monitoring]
+192.168.X.X
+
+[RULES]
+IN Ping(ACCEPT) -log nolog
+IN DROP -source +dc/apps -log nolog # must stay above the built-in management rules
+IN ACCEPT -source +dc/monitoring -p tcp -dport 9100 -log nolog # node_exporter

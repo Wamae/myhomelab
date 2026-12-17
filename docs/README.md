@@ -14,6 +14,7 @@ The details behind the [README](https://github.com/Wamae/myhomelab/blob/main/REA
 | 🛡️ Know what happens when a PC dies | [High availability](high-availability.md) |
 | 🧊 Look up the cluster and network | [Cluster and network](cluster.md) |
 | 🖥️ Check the hardware | [Hardware](hardware.md) |
+| 🔒 See how it is protected, or get back in | [Security](security.md) |
 | 🛟 Know what is backed up | [Storage and backups](storage-and-backups.md) |
 | 🗺️ See what's next | [Roadmap](roadmap.md) |
 | 📝 See what changed | [Changelog](changelog.md) |

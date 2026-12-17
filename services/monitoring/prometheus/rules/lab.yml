@@ -55,7 +55,7 @@ groups:
           summary: "{{ $labels.host }} does not answer on SSH: powered off or off the network?"
 
       - alert: ProxmoxNodeOffline
-        expr: pve_up{id=~"node/.*"} == 0
+        expr: max by (id) (pve_up{id=~"node/.*"}) == 0   # both nodes report it; alert once
         for: 3m
         labels: { severity: critical }
         annotations:
@@ -106,3 +106,170 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "{{ $labels.host }} is running hot ({{ $value }} °C)"
+
+  # Both Proxmox nodes report the same cluster data, hence `max by (id)`: one alert, not two.
+  - name: cluster
+    rules:
+      - alert: GuestDown
+        expr: |
+          ((max by (id) (pve_up{id=~"(lxc|qemu)/.*"}) == 0)
+            and on (id) (max by (id) (pve_onboot_status) == 1))
+            + on (id) group_left (name) (0 * max by (id, name) (pve_guest_info))
+        for: 5m   # HA needs under 3 min to restart a container on the other node
+        labels: { severity: critical }
+        annotations:
+          summary: "Container {{ $labels.name }} ({{ $labels.id }}) has been stopped for 5 minutes"
+
+      - alert: HaServiceError
+        expr: max by (id, state) (pve_ha_state{id!~"node/.*", state=~"error|fence|freeze"}) == 1
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "High availability is stuck for {{ $labels.id }} (state: {{ $labels.state }})"
+
+      - alert: ClusterNoQuorum
+        expr: max by (id) (pve_cluster_info{quorate="0"}) == 1
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "The Proxmox cluster has lost quorum: containers can't be started or moved"
+
+      - alert: QuorumDeviceDown
+        expr: max by (id) (pve_qdevice_up) == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "The Pi is not voting in the cluster: if one PC fails now, failover won't work"
+
+      - alert: ReplicationFailing
+        expr: |
+          max by (id) (pve_replication_failed_syncs) > 0
+            or (time() - max by (id) (pve_replication_last_sync_timestamp_seconds)) > 3600
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Replication job {{ $labels.id }} is failing: the standby copy is out of date"
+
+  - name: hardware
+    rules:
+      # From hosts/smart-metrics (systemd timer on both PCs). Each PC has a single disk.
+      - alert: DiskFailing
+        expr: lab_smart_healthy == 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "Disk {{ $labels.disk }} on {{ $labels.host }} reports it is FAILING: copy its data off now"
+
+      - alert: DiskBadSectors
+        expr: sum by (host, disk) (lab_smart_bad_sectors) > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Disk {{ $labels.disk }} on {{ $labels.host }} has {{ $value }} bad sectors: plan a replacement"
+
+      - alert: DiskHealthUnknown
+        expr: |
+          time() - lab_smart_last_run_timestamp_seconds > 6 * 3600
+            or (up{job="node", role="proxmox"} == 1 unless on (host) lab_smart_healthy)
+        for: 1h   # after a boot, the timer gets time to run first
+        labels: { severity: warning }
+        annotations:
+          summary: "No recent disk health report from {{ $labels.host }}"
+
+      - alert: PiUndervoltage
+        expr: max by (host) (max_over_time(node_hwmon_in_lcrit_alarm_volts{role="pi"}[10m])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.host }} is getting too little power: check its power supply and cable"
+
+  - name: load
+    rules:
+      - alert: CpuHigh
+        expr: 1 - avg by (host) (rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.9
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.host }} CPU has been at {{ $value | humanizePercentage }} for 15 minutes"
+
+      - alert: DiskBusy
+        expr: avg by (host) (rate(node_cpu_seconds_total{mode="iowait"}[5m])) > 0.3
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.host }} is spending {{ $value | humanizePercentage }} of its time waiting for its disk"
+
+      - alert: OutOfMemoryKill
+        expr: increase(node_vmstat_oom_kill[15m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.host }} ran out of memory and killed a process"
+
+      - alert: GuestMemoryHigh
+        expr: |
+          (max by (id) (pve_memory_usage_bytes{id=~"lxc/.*"}) / max by (id) (pve_memory_size_bytes{id=~"lxc/.*"}))
+            * on (id) group_left (name) max by (id, name) (pve_guest_info) > 0.9
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Container {{ $labels.name }} is using {{ $value | humanizePercentage }} of its memory"
+
+      - alert: GuestDiskHigh
+        expr: |
+          (max by (id) (pve_disk_usage_bytes{id=~"lxc/.*"}) / max by (id) (pve_disk_size_bytes{id=~"lxc/.*"}))
+            * on (id) group_left (name) max by (id, name) (pve_guest_info) > 0.85
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Container {{ $labels.name }} has used {{ $value | humanizePercentage }} of its disk"
+
+      - alert: StorageHigh
+        expr: |
+          max by (id) (pve_disk_usage_bytes{id=~"storage/.*/local-zfs"})
+            / max by (id) (pve_disk_size_bytes{id=~"storage/.*/local-zfs"}) > 0.8
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "Proxmox storage {{ $labels.id }} is {{ $value | humanizePercentage }} full (ZFS slows down past 80 %)"
+
+  - name: monitoring-itself
+    rules:
+      - alert: ScrapeTargetDown
+        expr: min by (job) (up{job!~"node|pve"}) == 0   # node and pve have their own alerts
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Prometheus can't collect '{{ $labels.job }}' metrics, so alerts based on them won't fire"
+
+      - alert: ClockNotSynced
+        expr: node_timex_sync_status == 0
+        for: 30m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.host }} clock is not synchronised"
+
+      - alert: PersonalAppErrors
+        expr: sum(increase(personal_app_http_requests_total{status=~"5..", route!~"/(healthz|readyz)"}[10m])) > 3
+        labels: { severity: warning }
+        annotations:
+          summary: "Personal apps returned {{ $value | humanize }} server errors in 10 minutes"
+
+  # severity info = news, not a problem: one message, no "resolved" follow-up.
+  - name: info
+    rules:
+      # Monitoring is off during a power cut, so this is what reports it afterwards.
+      - alert: HostRestarted
+        expr: time() - node_boot_time_seconds < 900
+        labels: { severity: info }
+        annotations:
+          summary: "{{ $labels.host }} started {{ $value | humanizeDuration }} ago"
+
+      # Telegram can't be reached during an outage, so this reports it once the line is back.
+      - alert: InternetWasDown
+        expr: |
+          sum_over_time((probe_success{job="internet"} == bool 0)[12h:1m]) > 2
+            and min_over_time(probe_success{job="internet"}[10m]) == 0
+            and probe_success{job="internet"} == 1
+        for: 1m
+        labels: { severity: info }
+        annotations:
+          summary: "The internet is back. Offline for about {{ $value }} minutes in the last 12 hours"

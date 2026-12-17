@@ -1,0 +1,9 @@
+[Unit]
+Description=Export disk health (SMART) every hour
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target

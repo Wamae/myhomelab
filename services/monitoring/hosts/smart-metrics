@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""smart-metrics: write disk health (SMART) for node_exporter's textfile collector.
+
+Runs hourly on node-01 and node-02 (smart-metrics.timer). Read-only: it asks each disk for its
+own health report and never starts a self-test.
+"""
+import json
+import os
+import subprocess
+import time
+
+OUT = "/var/lib/prometheus/node-exporter/lab_smart.prom"
+# reallocated, reported uncorrectable, pending, offline uncorrectable
+BAD = {5: "reallocated", 187: "uncorrectable", 197: "pending", 198: "offline_uncorrectable"}
+
+
+def run(*cmd):
+    # smartctl's exit code is a bit mask of findings, so a non-zero code is not an error here
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=60).stdout
+
+
+healthy, sectors = [], []
+for disk in run("lsblk", "-dnro", "NAME,TYPE").splitlines():
+    name, kind = disk.split()
+    if kind != "disk" or name.startswith(("zd", "zram", "loop")):
+        continue
+    data = json.loads(run("smartctl", "--json", "-H", "-A", f"/dev/{name}"))
+    if "smart_status" in data:
+        healthy.append(f'lab_smart_healthy{{disk="{name}"}} {int(data["smart_status"]["passed"])}')
+    for a in data.get("ata_smart_attributes", {}).get("table", []):
+        if a["id"] in BAD:
+            sectors.append(f'lab_smart_bad_sectors{{disk="{name}",kind="{BAD[a["id"]]}"}} {a["raw"]["value"]}')
+
+lines = ["# HELP lab_smart_healthy 1 if the disk says it is healthy.", "# TYPE lab_smart_healthy gauge", *healthy,
+         "# HELP lab_smart_bad_sectors Bad sectors by kind.", "# TYPE lab_smart_bad_sectors gauge", *sectors,
+         "# HELP lab_smart_last_run_timestamp_seconds When this ran.",
+         "# TYPE lab_smart_last_run_timestamp_seconds gauge",
+         f"lab_smart_last_run_timestamp_seconds {int(time.time())}"]
+with open(OUT + ".tmp", "w") as f:
+    f.write("\n".join(lines) + "\n")
+os.chmod(OUT + ".tmp", 0o644)
+os.replace(OUT + ".tmp", OUT)

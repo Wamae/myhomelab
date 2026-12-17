@@ -1,0 +1,6 @@
+[Unit]
+Description=Export disk health (SMART) for Prometheus
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/smart-metrics

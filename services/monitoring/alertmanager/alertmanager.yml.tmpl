@@ -15,6 +15,12 @@ route:
       group_interval: 1m
       repeat_interval: 30m
       continue: true
+    # News rather than problems (a restart, the internet coming back): one combined message
+    - matchers: ['severity="info"']
+      receiver: telegram-info
+      group_by: [alertname]
+      group_wait: 2m
+      repeat_interval: 24h
     - receiver: telegram
 
 receivers:
@@ -30,12 +36,32 @@ receivers:
         parse_mode: HTML
         send_resolved: true
         message: |-
-          {{ if eq .Status "firing" }}🚨{{ else }}✅{{ end }} <b>{{ .CommonLabels.alertname }}</b> ({{ .Status }})
+          {{ if ne .Status "firing" }}✅{{ else if eq .CommonLabels.severity "critical" }}🚨{{ else }}⚠️{{ end }} <b>{{ .CommonLabels.alertname }}</b> ({{ .Status }})
           {{ range .Alerts }}• {{ .Annotations.summary }}
           {{ end }}{{ if .CommonLabels.remediate }}🔧 Auto-fix: {{ .CommonLabels.remediate }} was triggered{{ end }}
+
+  - name: telegram-info
+    telegram_configs:
+      - bot_token_file: /etc/alertmanager/secrets/telegram_token
+        chat_id: ${TELEGRAM_CHAT_ID}
+        parse_mode: HTML
+        send_resolved: false
+        message: |-
+          ℹ️ <b>{{ .CommonLabels.alertname }}</b>
+          {{ range .Alerts.Firing }}• {{ .Annotations.summary }}
+          {{ end }}
 
 inhibit_rules:
   # If a whole device is unreachable, don't also report everything running on it
   - source_matchers: ['alertname="HostUnreachable"']
     target_matchers: ['alertname=~"ServiceDown|NodeExporterDown|PiholeDnsFailing"']
     equal: [host]
+  # A PC that is off can't receive replicas (also when lab-power switched it off on purpose)
+  - source_matchers: ['alertname="HostUnreachable"', 'host=~"node-01|node-02"']
+    target_matchers: ['alertname="ReplicationFailing"']
+  # The Pi being off already explains the missing quorum vote
+  - source_matchers: ['alertname="HostUnreachable"', 'host="node-03"']
+    target_matchers: ['alertname="QuorumDeviceDown"']
+  # If Personal apps is down, its metrics are missing too
+  - source_matchers: ['alertname="PersonalAppDown"']
+    target_matchers: ['alertname="ScrapeTargetDown"', 'job="personal-app-app"']

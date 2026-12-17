@@ -1,0 +1,141 @@
+# Unit tests for rules/lab.yml. Run from services/monitoring:
+#   docker run --rm -v "$PWD/prometheus:/p:ro" --entrypoint promtool prom/prometheus:v3.16.0 test rules /p/tests/lab_test.yml
+rule_files: [../rules/lab.yml]
+evaluation_interval: 1m
+
+tests:
+  - name: a stopped container alerts once, the build container never does
+    interval: 1m
+    input_series:
+      - { series: 'pve_up{id="lxc/102",instance="node-01"}', values: '1 0x20' }
+      - { series: 'pve_up{id="lxc/102",instance="node-02"}', values: '1 0x20' }
+      - { series: 'pve_up{id="lxc/104",instance="node-01"}', values: '0x21' }
+      - { series: 'pve_onboot_status{id="lxc/102",node="node-02"}', values: '1x21' }
+      - { series: 'pve_onboot_status{id="lxc/104",node="node-01"}', values: '0x21' }
+      - { series: 'pve_guest_info{id="lxc/102",name="n8n",instance="node-01"}', values: '1x21' }
+      - { series: 'pve_guest_info{id="lxc/102",name="n8n",instance="node-02"}', values: '1x21' }
+      - { series: 'pve_guest_info{id="lxc/104",name="personal-app-build",instance="node-01"}', values: '1x21' }
+    alert_rule_test:
+      - { eval_time: 4m, alertname: GuestDown, exp_alerts: [] }
+      - eval_time: 10m
+        alertname: GuestDown
+        exp_alerts:
+          - exp_labels: { severity: critical, id: lxc/102, name: n8n }
+            exp_annotations: { summary: "Container n8n (lxc/102) has been stopped for 5 minutes" }
+
+  - name: a Proxmox node offline is reported once although both nodes are asked
+    interval: 1m
+    input_series:
+      - { series: 'pve_up{id="node/node-01",instance="node-01"}', values: '0x10' }
+      - { series: 'pve_up{id="node/node-01",instance="node-02"}', values: '0x10' }
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ProxmoxNodeOffline
+        exp_alerts:
+          - exp_labels: { severity: critical, id: node/node-01 }
+            exp_annotations: { summary: "Proxmox reports node/node-01 offline" }
+
+  - name: replication that stops succeeding alerts
+    interval: 1m
+    input_series:
+      - { series: 'pve_replication_failed_syncs{id="100-0"}', values: '0x200' }
+      - { series: 'pve_replication_last_sync_timestamp_seconds{id="100-0"}', values: '0x200' }
+    alert_rule_test:
+      - { eval_time: 60m, alertname: ReplicationFailing, exp_alerts: [] }
+      - eval_time: 80m
+        alertname: ReplicationFailing
+        exp_alerts:
+          - exp_labels: { severity: warning, id: 100-0 }
+            exp_annotations: { summary: "Replication job 100-0 is failing: the standby copy is out of date" }
+
+  - name: quorum, HA errors and bad disks
+    interval: 1m
+    input_series:
+      - { series: 'pve_qdevice_up{id="cluster/homebase",instance="node-01"}', values: '0x20' }
+      - { series: 'pve_cluster_info{id="cluster/homebase",quorate="0"}', values: '1x20' }
+      - { series: 'pve_ha_state{id="lxc/100",state="error"}', values: '1x20' }
+      - { series: 'pve_ha_state{id="lxc/100",state="started"}', values: '0x20' }
+      - { series: 'lab_smart_healthy{host="node-01",disk="sda"}', values: '0x20' }
+      - { series: 'lab_smart_bad_sectors{host="node-01",disk="sda",kind="pending"}', values: '8x20' }
+      - { series: 'lab_smart_bad_sectors{host="node-01",disk="sda",kind="reallocated"}', values: '4x20' }
+      - { series: 'lab_smart_bad_sectors{host="node-02",disk="sda",kind="pending"}', values: '0x20' }
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: QuorumDeviceDown
+        exp_alerts:
+          - exp_labels: { severity: warning, id: cluster/homebase }
+            exp_annotations: { summary: "The Pi is not voting in the cluster: if one PC fails now, failover won't work" }
+      - eval_time: 10m
+        alertname: ClusterNoQuorum
+        exp_alerts:
+          - exp_labels: { severity: critical, id: cluster/homebase }
+            exp_annotations: { summary: "The Proxmox cluster has lost quorum: containers can't be started or moved" }
+      - eval_time: 10m
+        alertname: HaServiceError
+        exp_alerts:
+          - exp_labels: { severity: critical, id: lxc/100, state: error }
+            exp_annotations: { summary: "High availability is stuck for lxc/100 (state: error)" }
+      - eval_time: 10m
+        alertname: DiskFailing
+        exp_alerts:
+          - exp_labels: { severity: critical, host: node-01, disk: sda }
+            exp_annotations: { summary: "Disk sda on node-01 reports it is FAILING: copy its data off now" }
+      - eval_time: 10m
+        alertname: DiskBadSectors
+        exp_alerts:
+          - exp_labels: { severity: warning, host: node-01, disk: sda }
+            exp_annotations: { summary: "Disk sda on node-01 has 12 bad sectors: plan a replacement" }
+
+  - name: a restart is reported for 15 minutes only
+    interval: 1m
+    input_series:
+      - { series: 'node_boot_time_seconds{host="node-01"}', values: '0x30' }
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HostRestarted
+        exp_alerts:
+          - exp_labels: { severity: info, host: node-01 }
+            exp_annotations: { summary: "node-01 started 5m 0s ago" }
+      - { eval_time: 20m, alertname: HostRestarted, exp_alerts: [] }
+
+  - name: an internet outage is reported after it ends, a short blip is not
+    interval: 1m
+    input_series:
+      - { series: 'probe_success{job="internet",host="internet"}', values: '1x9 0x19 1x60' }
+    alert_rule_test:
+      - { eval_time: 25m, alertname: InternetWasDown, exp_alerts: [] }
+      - eval_time: 33m
+        alertname: InternetWasDown
+        exp_alerts:
+          - exp_labels: { severity: info, job: internet, host: internet }
+            exp_annotations: { summary: "The internet is back. Offline for about 20 minutes in the last 12 hours" }
+      - { eval_time: 50m, alertname: InternetWasDown, exp_alerts: [] }
+  - name: a one minute blip stays quiet
+    interval: 1m
+    input_series:
+      - { series: 'probe_success{job="internet",host="internet"}', values: '1x9 0 1x30' }
+    alert_rule_test:
+      - { eval_time: 13m, alertname: InternetWasDown, exp_alerts: [] }
+
+  - name: container memory and disk, and errors in Personal apps
+    interval: 1m
+    input_series:
+      - { series: 'pve_memory_usage_bytes{id="lxc/101",instance="node-01"}', values: '95x30' }
+      - { series: 'pve_memory_size_bytes{id="lxc/101",instance="node-01"}', values: '100x30' }
+      - { series: 'pve_disk_usage_bytes{id="lxc/101",instance="node-01"}', values: '50x30' }
+      - { series: 'pve_disk_size_bytes{id="lxc/101",instance="node-01"}', values: '100x30' }
+      - { series: 'pve_guest_info{id="lxc/101",name="monitoring",instance="node-01"}', values: '1x30' }
+      - { series: 'personal_app_http_requests_total{route="/",status="500"}', values: '0+1x30' }
+      - { series: 'personal_app_http_requests_total{route="/readyz",status="503"}', values: '0+2x30' }
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: GuestMemoryHigh
+        exp_alerts:
+          - exp_labels: { severity: warning, id: lxc/101, name: monitoring }
+            exp_annotations: { summary: "Container monitoring is using 95% of its memory" }
+      - { eval_time: 20m, alertname: GuestDiskHigh, exp_alerts: [] }
+      - eval_time: 20m
+        alertname: PersonalAppErrors
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations: { summary: "Personal apps returned 10 server errors in 10 minutes" }

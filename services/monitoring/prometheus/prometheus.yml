@@ -103,3 +103,13 @@ scrape_configs:
     static_configs:
       - targets: ["personal-app:8080"]
         labels: { host: personal-app }
+
+  # Is the internet up? Telegram's API is the probe because alerts already go there, so no
+  # extra third party is contacted (TCP connect only, nothing is sent).
+  - job_name: internet
+    metrics_path: /probe
+    params: { module: [tcp_connect] }
+    static_configs:
+      - targets: ["api.telegram.org:443"]
+        labels: { host: internet }
+    relabel_configs: *probe-relabel

@@ -6,7 +6,7 @@
 | --- | --- |
 | 2026-12-17 | **README shortened** to a visual overview; the details moved to `docs/`. |
 | 2026-12-17 | **20 more alerts** to Telegram: restarts after a power cut, internet outages, stopped containers, quorum, replication, disk health (SMART), memory, CPU and more, with unit tests. Severity now shows as 🚨, ⚠️ or ℹ️. |
-| 2026-12-04 | **Personal apps** hosted in CT 103, with HA, monitoring and a Homepage tile. |
+| 2026-12-04 | **Personal apps** hosted on the servers, with HA and monitoring. |
 | 2026-12-04 | **High availability:** Homepage, monitoring and n8n fail over to node-01 (planned move 56 s, crash 167 s) and return to node-02. Proxmox metrics now come from both nodes; host alerts fire before service alerts. |
 | 2026-12-04 | **Remote access is Tailscale.** The ISP line is behind CGNAT, so the WireGuard port-forward could never work; WireGuard retired. The Pi is a Tailscale subnet router with DNS through Pi-hole. |
 | 2026-12-04 | **HTTPS everywhere on the tailnet.** `tailscale serve` gives Homepage, Grafana, n8n, Pi-hole and both Proxmox UIs Let's Encrypt certificates. Pi-hole's own web server moved to port 80 only. |

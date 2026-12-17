@@ -105,4 +105,5 @@ Each section has the newest 5 headlines from the last 13 hours. Duplicates remov
 
 ## 🌱 Personal apps
 
-I also run some personal apps on the servers.
+I also run some personal apps on the servers, with the same failover, monitoring and private access as
+everything else.

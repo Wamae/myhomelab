@@ -2,7 +2,7 @@
 
 [🏠 README](https://github.com/Wamae/myhomelab/blob/main/README.md) · [📚 All docs](README.md)
 
-Homepage (CT 100), monitoring (CT 101), n8n (CT 102) and Personal apps (CT 103) are **HA resources**: if `node-02` goes off or
+Homepage (CT 100), monitoring (CT 101), n8n (CT 102) and personal apps (CT 103) are **HA resources**: if `node-02` goes off or
 dies, Proxmox starts them on `node-01` by itself, and moves them back when `node-02` returns.
 
 ```
@@ -15,7 +15,7 @@ node-01 runs them ── node-02 back ──► they move home to node-02 (prefe
 
 | Setting | Value |
 | --- | --- |
-| HA resources | `ct:100`, `ct:101`, `ct:102`, `ct:103` (Personal apps), state `started`, 1 restart and 1 relocation attempt |
+| HA resources | `ct:100`, `ct:101`, `ct:102`, `ct:103`, state `started`, 1 restart and 1 relocation attempt |
 | Preferred node | Rule `prefer-node-02`: node-02 (priority 2), node-01 standby (priority 1), not strict |
 | Shutdown policy | `migrate`: a planned shutdown of node-02 moves the containers to node-01 if it is on |
 | Replication | Every 10 minutes, ~4–5 s per copy (only changes); direction follows the containers |
@@ -29,7 +29,7 @@ node-01 runs them ── node-02 back ──► they move home to node-02 (prefe
 | Crash: node-02 powered off with no shutdown | Containers started on node-01 at +147 s, all services answering at **+167 s** (target under 5 min); Telegram alerts for node-02 delivered from node-01 |
 | Return: node-02 woken | Containers moved back to node-02 automatically |
 
-Personal apps (CT 103) was added after these drills; its crash failover has not been tested yet.
+The personal apps container was added after these drills; its crash failover has not been tested yet.
 
 **Trade-offs and rules**
 

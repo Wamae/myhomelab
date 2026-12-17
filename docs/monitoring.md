@@ -85,7 +85,7 @@ Messages start with 🚨 critical, ⚠️ warning, ℹ️ news or ✅ resolved. 
 | `ZfsPoolNotOnline` | A ZFS pool is degraded or faulted |
 | `DiskFailing` | A disk's own health check (SMART) says it is failing |
 | `DiskSpaceCritical` | Under 5 % free |
-| `PersonalAppDown` | The app or its database is down for 2 min |
+| Personal app down | A personal app is down for 2 min |
 
 ### ⚠️ Warning
 
@@ -100,7 +100,7 @@ Messages start with 🚨 critical, ⚠️ warning, ℹ️ news or ✅ resolved. 
 | `PiUndervoltage` | The Pi isn't getting enough power |
 | `QuorumDeviceDown` | The Pi's vote is missing, so failover wouldn't work |
 | `ReplicationFailing` | A standby copy keeps failing or is over an hour old |
-| `PersonalAppBackupStale` · `PersonalAppErrors` | No backup for 26 h · more than 3 server errors in 10 min |
+| Personal app backup late · errors | No backup for 26 h · more than 3 server errors in 10 min |
 | `ScrapeTargetDown` · `ClockNotSynced` | Prometheus can't collect something · a clock has drifted |
 
 ### ℹ️ News

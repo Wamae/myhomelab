@@ -26,7 +26,7 @@ graph LR
 | 🏡 CT 100 | `homepage` | `192.168.X.X` | Homepage |
 | 📊 CT 101 | `monitoring` | `192.168.X.X` | Prometheus, Grafana, Alertmanager, remediator |
 | 🗞️ CT 102 | `n8n` | `192.168.X.X` | News digest |
-| 🌱 CT 103 | `personal-app` | `192.168.X.X` | Personal apps and its PostgreSQL database |
+| 🌱 CT 103 | – | `192.168.X.X` | Personal apps |
 
 Containers are unprivileged Debian 13 LXCs with Docker inside. Real addresses are kept out of git.
 

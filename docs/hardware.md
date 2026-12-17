@@ -1,6 +1,6 @@
 # 🖥️ Hardware
 
-[🏠 README](../README.md) · [📚 All docs](README.md)
+[🏠 README](https://github.com/Wamae/myhomelab/blob/main/README.md) · [📚 All docs](README.md)
 
 ## 🖥️ The two PCs
 
@@ -41,6 +41,5 @@ Two near-identical HP desktop minis with the same CPU, memory and disk size.
 | ❄️ Cooling | Active or good passive | Not checked | |
 | 🖧 Network | Wired only | Wired gigabit (eth0) | Wired only for quorum 🔗 |
 
-> [!TIP]
-> The quorum node's only job is to **be reachable**. Give it wired ethernet, a
+> 💡 The quorum node's only job is to **be reachable**. Give it wired ethernet, a
 > good PSU, and boring hardware. Boring is a feature. 😴

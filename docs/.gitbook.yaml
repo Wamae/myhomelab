@@ -1,0 +1,6 @@
+# GitBook Git Sync: map the space to ./docs. The sidebar is SUMMARY.md.
+root: ./
+
+structure:
+  readme: README.md
+  summary: SUMMARY.md

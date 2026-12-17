@@ -1,6 +1,6 @@
 # 🛡️ High availability
 
-[🏠 README](../README.md) · [📚 All docs](README.md)
+[🏠 README](https://github.com/Wamae/myhomelab/blob/main/README.md) · [📚 All docs](README.md)
 
 Homepage (CT 100), monitoring (CT 101), n8n (CT 102) and Personal apps (CT 103) are **HA resources**: if `node-02` goes off or
 dies, Proxmox starts them on `node-01` by itself, and moves them back when `node-02` returns.

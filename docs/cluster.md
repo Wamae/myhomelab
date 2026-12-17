@@ -1,6 +1,6 @@
 # 🧊 Cluster and network
 
-[🏠 README](../README.md) · [📚 All docs](README.md)
+[🏠 README](https://github.com/Wamae/myhomelab/blob/main/README.md) · [📚 All docs](README.md)
 
 Two Proxmox PCs do the work; the Raspberry Pi keeps the house online and casts the deciding vote.
 
@@ -30,8 +30,7 @@ graph LR
 
 Containers are unprivileged Debian 13 LXCs with Docker inside. Real addresses are kept out of git.
 
-> [!IMPORTANT]
-> The Pi decides both **cluster quorum** and **whether the internet works** at home, so it runs
+> ❗ The Pi decides both **cluster quorum** and **whether the internet works** at home, so it runs
 > nothing heavy and stays on.
 
 ## 🗳️ Cluster and quorum

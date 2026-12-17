@@ -1,6 +1,6 @@
 # 🚀 Services
 
-[🏠 README](../README.md) · [📚 All docs](README.md)
+[🏠 README](https://github.com/Wamae/myhomelab/blob/main/README.md) · [📚 All docs](README.md)
 
 Grafana and Prometheus have their own page: [Monitoring and alerts](monitoring.md).
 
@@ -22,7 +22,7 @@ widgets, and no more "what port was that on again?" 🤔
 | 🌐 URL | `https://homelab-pi.<tailnet>.ts.net` (Tailscale, Let's Encrypt) · `http://192.168.X.X:3000` (home) |
 | 🖥️ Node | `node-02`, LXC `100` (`homepage`, unprivileged Debian 13, 1 vCPU, 512 MB, 8 GB on `local-zfs`) |
 | 📦 Deployment | Docker Compose in the LXC, image `ghcr.io/gethomepage/homepage:v2.8.0` (pinned), `/opt/homepage` |
-| 💾 Persistent data | None beyond config; config lives in this repo at [`services/homepage/`](../services/homepage/) |
+| 💾 Persistent data | None beyond config; config lives in this repo at [`services/homepage/`](https://github.com/Wamae/myhomelab/tree/main/services/homepage) |
 | 🔐 Secrets | Real IPs and the Proxmox token are in `/opt/homepage/.env` only (template: `.env.example`) |
 
 - **Widgets:** Proxmox status for `node-01` and `node-02` through a **read-only** API token
@@ -48,8 +48,7 @@ installing a browser extension. 🧼
 - 👀 Query logs that are *very* good at exposing chatty devices
 - 🪶 Tiny footprint — exactly what the quorum node can afford to spare
 
-> [!WARNING]
-> Pi-hole is a **single point of failure for the whole house**. If the Pi goes
+> ⚠️ Pi-hole is a **single point of failure for the whole house**. If the Pi goes
 > down, everything loses DNS and the family notices in roughly 40 seconds. ⏱️
 > A second DNS server is on the [roadmap](roadmap.md).
 
@@ -70,8 +69,7 @@ entries); the one without a twin was switched to *block*. The Kowabit list was d
 blocks `youtube.com` and `bbc.co.uk`. Nothing was deleted, every changed list carries a `[claude …]`
 comment, and the database before the change is saved on the Pi as `gravity.db.claude-bak-*`.
 
-> [!TIP]
-> When adding a list in the Pi-hole web UI, use **Lists → Add blocklist**. Adding it on the allow side
+> 💡 When adding a list in the Pi-hole web UI, use **Lists → Add blocklist**. Adding it on the allow side
 > turns an ad list into an "unblock these ads" list.
 
 ## 🗞️ n8n: the news digest
@@ -99,8 +97,8 @@ Each section has the newest 5 headlines from the last 13 hours. Duplicates remov
 | --- | --- |
 | 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:5678` (Tailscale) · `http://192.168.X.X:5678` (home); owner account in the password manager |
 | 🖥️ Node | `node-02`, LXC `102` (`n8n`: unprivileged Debian 13, 2 vCPU, 1 GB, 10 GB on `local-zfs`), replicated to `node-01` |
-| 📦 Deployment | Docker Compose, `n8nio/n8n:2.49.9` (pinned), [`services/n8n/`](../services/n8n/) |
-| 🧾 Workflow | [`services/n8n/workflows/news-digest.json`](../services/n8n/workflows/news-digest.json); the Telegram chat ID is filled in on deploy |
+| 📦 Deployment | Docker Compose, `n8nio/n8n:2.49.9` (pinned), [`services/n8n/`](https://github.com/Wamae/myhomelab/tree/main/services/n8n) |
+| 🧾 Workflow | [`services/n8n/workflows/news-digest.json`](https://github.com/Wamae/myhomelab/blob/main/services/n8n/workflows/news-digest.json); the Telegram chat ID is filled in on deploy |
 | 🔐 Secrets | Telegram bot token and football-data.org key are n8n credentials, encrypted with `N8N_ENCRYPTION_KEY` (only in the container's `.env`) |
 | 🙊 Telemetry | Off: diagnostics, version checks, templates and personalisation disabled |
 | 🩺 Monitoring | Health probe on `/healthz`; a failing n8n container is restarted by the remediator |

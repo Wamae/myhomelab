@@ -1,9 +1,8 @@
 # 🛟 Storage and backups
 
-[🏠 README](../README.md) · [📚 All docs](README.md)
+[🏠 README](https://github.com/Wamae/myhomelab/blob/main/README.md) · [📚 All docs](README.md)
 
-> [!WARNING]
-> **There is no full backup yet.** Replication protects against one PC failing, not against deleted files,
+> ⚠️ **There is no full backup yet.** Replication protects against one PC failing, not against deleted files,
 > a bad update, theft or fire: a mistake is copied to the other PC within 10 minutes.
 
 ## 📍 What exists today

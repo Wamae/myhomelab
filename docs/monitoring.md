@@ -1,6 +1,6 @@
 # 🚨 Monitoring and alerts
 
-[🏠 README](../README.md) · [📚 All docs](README.md)
+[🏠 README](https://github.com/Wamae/myhomelab/blob/main/README.md) · [📚 All docs](README.md)
 
 ## 📊 Grafana
 
@@ -21,7 +21,7 @@ slow".
 | --- | --- |
 | 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:8443` (Tailscale) · `http://192.168.X.X:3000` (home); user `admin`, password in the password manager |
 | 🖥️ Node | `node-02`, LXC `101` (`monitoring`, shared with Prometheus) |
-| 📦 Deployment | Docker Compose, image `grafana/grafana:13.3.2` (pinned), [`services/monitoring/`](../services/monitoring/) |
+| 📦 Deployment | Docker Compose, image `grafana/grafana:13.3.2` (pinned), [`services/monitoring/`](https://github.com/Wamae/myhomelab/tree/main/services/monitoring) |
 | 🔌 Data sources | Prometheus (provisioned, uid `prometheus`) |
 | 📊 Key dashboards | *Node Exporter Full* (grafana.com 1860) and *Proxmox via Prometheus* (10347), folder **Homelab** |
 | 🙊 Telemetry | Off: usage reporting, update checks, news feed and feedback links disabled |
@@ -110,14 +110,13 @@ Messages start with 🚨 critical, ⚠️ warning, ℹ️ news or ✅ resolved. 
 | `HostRestarted` | A device started in the last 15 min. After a power cut, this is how you find out |
 | `InternetWasDown` | The internet is back after an outage of more than 2 min |
 
-> [!NOTE]
-> **Blind spot:** Prometheus runs on the PCs, so while both are off nothing can alert. `HostRestarted`
+> ℹ️ **Blind spot:** Prometheus runs on the PCs, so while both are off nothing can alert. `HostRestarted`
 > reports it once they are back. A watcher on the Pi is on the [roadmap](roadmap.md).
 
 ### 🛠️ Changing the rules
 
-Rules are in [`rules/lab.yml`](../services/monitoring/prometheus/rules/lab.yml), with unit tests in
-[`tests/lab_test.yml`](../services/monitoring/prometheus/tests/lab_test.yml). From `services/monitoring`:
+Rules are in [`rules/lab.yml`](https://github.com/Wamae/myhomelab/blob/main/services/monitoring/prometheus/rules/lab.yml), with unit tests in
+[`tests/lab_test.yml`](https://github.com/Wamae/myhomelab/blob/main/services/monitoring/prometheus/tests/lab_test.yml). From `services/monitoring`:
 
 ```bash
 docker run --rm -v "$PWD/prometheus:/p:ro" --entrypoint promtool prom/prometheus:v3.16.0 test rules /p/tests/lab_test.yml
@@ -126,7 +125,7 @@ docker run --rm -v "$PWD/prometheus:/p:ro" --entrypoint promtool prom/prometheus
 Then write the file's contents into the existing one in `/opt/monitoring` (it is a bind mount, so don't
 replace it) and reload with `docker compose kill -s HUP prometheus`.
 
-**Disk health** comes from [`hosts/smart-metrics`](../services/monitoring/hosts/smart-metrics), an hourly
+**Disk health** comes from [`hosts/smart-metrics`](https://github.com/Wamae/myhomelab/blob/main/services/monitoring/hosts/smart-metrics), an hourly
 read-only check on both PCs that `node_exporter` picks up.
 
 ### 🔒 How it is secured
@@ -135,7 +134,7 @@ read-only check on both PCs that `node_exporter` picks up.
 restarts listed in `remediator.py`, at most 3 per target per hour. Its SSH key is locked on every
 host to the forced command `/usr/local/sbin/lab-remediate` and to the monitoring container's
 address, and that script only accepts names from the host's `/etc/lab-remediate.conf`
-(templates in [`services/monitoring/remediator/hosts/`](../services/monitoring/remediator/hosts/)).
+(templates in [`services/monitoring/remediator/hosts/`](https://github.com/Wamae/myhomelab/tree/main/services/monitoring/remediator/hosts)).
 Every attempt is logged with `logger -t lab-remediate` on the target host:
 `journalctl -t lab-remediate`.
 

@@ -1,6 +1,6 @@
 # 🔐 Remote access (Tailscale)
 
-[🏠 README](../README.md) · [📚 All docs](README.md)
+[🏠 README](https://github.com/Wamae/myhomelab/blob/main/README.md) · [📚 All docs](README.md)
 
 My ISP puts the line behind **CGNAT**, so nothing on the internet can connect *in* to the house and a
 plain WireGuard port-forward never receives a packet (tested 2026-12-04). **Tailscale** works anyway:
@@ -36,8 +36,7 @@ certificate**, renewed automatically, reachable **only from devices on the tailn
 | `…:9443/admin/` | 🚫 Pi-hole |
 | `…:8006` · `…:8007` | 🖥️ Proxmox `node-01` · `node-02` (no certificate warning any more) |
 
-> [!NOTE]
-> Certificate names are published in Let's Encrypt's public Certificate Transparency logs, so the tailnet
+> ℹ️ Certificate names are published in Let's Encrypt's public Certificate Transparency logs, so the tailnet
 > name and `homelab-pi` are public. Addresses, services and traffic are not. At home the plain
 > `http://192.168.X.X…` addresses keep working.
 

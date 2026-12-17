@@ -1,8 +1,8 @@
 # 📚 Homelab documentation
 
-[🏠 Back to the README](../README.md)
+[🏠 Back to the README](https://github.com/Wamae/myhomelab/blob/main/README.md)
 
-The details behind the [README](../README.md): how things are set up, and what to do when they break.
+The details behind the [README](https://github.com/Wamae/myhomelab/blob/main/README.md): how things are set up, and what to do when they break.
 
 | I want to… | Page |
 | --- | --- |

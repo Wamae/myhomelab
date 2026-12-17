@@ -1,6 +1,6 @@
 # 🗺️ Roadmap
 
-[🏠 README](../README.md) · [📚 All docs](README.md)
+[🏠 README](https://github.com/Wamae/myhomelab/blob/main/README.md) · [📚 All docs](README.md)
 
 In rough order:
 

@@ -1,6 +1,6 @@
 # ⚡ Turning the lab on and off
 
-[🏠 README](../README.md) · [📚 All docs](README.md)
+[🏠 README](https://github.com/Wamae/myhomelab/blob/main/README.md) · [📚 All docs](README.md)
 
 The Pi (`node-03`) is **always on**. It switches the two PCs on with Wake-on-LAN and off with a graceful
 shutdown, using one command: **`lab-power`**. You can run it from anywhere.
@@ -81,6 +81,6 @@ Eco keeps everything that matters day to day; Off is for when the PCs are not ne
   `lab-power-agent`, which accepts only `status` and `shutdown`, and only from the Pi's address. Anything
   else is refused and logged (`journalctl -t lab-power` on the PC).
 - Wake-on-LAN magic packets are sent from the Pi on the home network; nothing is exposed to the internet.
-- Files: [`services/power/`](../services/power/) (`lab-power`, `lab-power-agent`, `hosts.conf.example`).
+- Files: [`services/power/`](https://github.com/Wamae/myhomelab/tree/main/services/power) (`lab-power`, `lab-power-agent`, `hosts.conf.example`).
 - **Tested 2026-12-04:** cold start from full power-off (PCs up in 34 s and 50 s, all services in 111 s),
   `eco` → `full` (node-01 off in 29 s, back in 43 s), and `lab-power` run from the phone over Tailscale.

@@ -76,6 +76,20 @@ def affected(installed, ranges):
     return hit
 
 
+def exposed(installed, entries):
+    """Does a GitHub advisory apply? Projects that maintain several versions list one range per
+    version line ('< 2.50.9' and '< 3.6.1'), so compare only with the line that is installed."""
+    have = version(installed)
+    for e in entries:                            # already at or past the fix for this very line?
+        for fix in re.findall(r"\d+\.\d+[\d.]*", e.get("patched_versions") or ""):
+            if version(fix)[:2] == have[:2] and have >= version(fix):
+                return False
+    ranges = [e.get("vulnerable_version_range") or "" for e in entries]
+    major = lambda r: {version(n)[0] for n in re.findall(r"<=?\s*v?(\d[\w.\-]*)", r)}
+    same = [r for r in ranges if have[0] in major(r)]
+    return any(affected(installed, r) for r in same or ranges)
+
+
 class Report:
     def __init__(self):
         self.vulns = defaultdict(dict)   # target -> id -> details
@@ -182,7 +196,7 @@ def apps(rep, hosts, images):
         try:
             for adv in fetch(f"https://api.github.com/repos/{repo}/security-advisories?state=published&per_page=100",
                              cache / f"{key}-advisories.json"):
-                if any(affected(have, x.get("vulnerable_version_range")) for x in adv["vulnerabilities"]):
+                if exposed(have, adv["vulnerabilities"]):
                     rep.add(target, adv.get("cve_id") or adv["ghsa_id"], (adv["severity"] or "unknown").capitalize(), label, True)
             latest = fetch(f"https://api.github.com/repos/{repo}/releases/latest", cache / f"{key}-latest.json")["tag_name"]
             latest = number(latest)

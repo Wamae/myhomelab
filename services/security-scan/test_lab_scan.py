@@ -19,6 +19,18 @@ class Ranges(unittest.TestCase):
             self.assertEqual(scan.affected(have, ranges), want, (have, ranges))
 
 
+class VersionLines(unittest.TestCase):
+    def test_only_the_installed_line_counts(self):
+        def entries(*fixes):
+            return [{"vulnerable_version_range": f"< {f}", "patched_versions": f">= {f}"} for f in fixes]
+        for have, fixes, want in [
+            ("2.49.9", ("2.50.9", "3.5.6", "3.6.1"), True), ("2.50.9", ("2.50.9", "3.5.6", "3.6.1"), False),
+            ("2.49.9", ("2.49.2", "3.4.0"), False), ("2.47.7", ("2.47.6", "2.48.3", "3.2.2"), False),
+            ("2.48.1", ("2.47.6", "2.48.3"), True), ("2.49.9", ("3.0.1",), True),
+        ]:
+            self.assertEqual(scan.exposed(have, entries(*fixes)), want, (have, fixes))
+
+
 class Versions(unittest.TestCase):
     def test_release_names(self):
         for tag, want in [("n8n@3.6.6", "3.6.6"), ("v3.17.0", "3.17.0"), ("6.6.1", "6.6.1")]:

@@ -1,0 +1,7 @@
+# GitBook Git Sync set up on a single space reads this file from the repo root.
+# Site-wide Git Sync maps the space to /docs and reads docs/.gitbook.yaml instead.
+root: ./docs/
+
+structure:
+  readme: README.md
+  summary: SUMMARY.md

@@ -1,5 +1,5 @@
 # The homelab, deployed with OpenTofu. Run it through the pipeline: `just deploy`.
-# Managed so far: the security scanner and the backup drive; other services move in one at a time.
+# Managed so far: the security scanner, the backup drive and the photo app; other services move in one at a time.
 #
 # No providers are downloaded: everything uses OpenTofu's built-in terraform_data over SSH.
 # Trade-off: OpenTofu redeploys when a file in this repo changes, but doesn't notice edits made
@@ -25,4 +25,12 @@ module "backup" {
   pcs              = var.pcs
   home_network     = var.home_network
   telegram_chat_id = var.telegram_chat_id
+}
+
+module "photos" {
+  source         = "./photos"
+  pcs            = var.pcs
+  photos_address = var.photos_address
+  gateway        = var.gateway
+  dns            = var.dns
 }

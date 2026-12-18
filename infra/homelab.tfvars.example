@@ -9,3 +9,8 @@ telegram_chat_id = "<numeric chat id>"
 
 # The home network, CIDR
 home_network = "192.168.X.0/24"
+
+# The photo app (CT 108), the router and Pi-hole
+photos_address = "192.168.X.X/24"
+gateway        = "192.168.X.X"
+dns            = "192.168.X.X"

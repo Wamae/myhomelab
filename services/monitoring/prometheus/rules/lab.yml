@@ -234,6 +234,40 @@ groups:
           summary: "{{ $labels.host }} clock is not synchronised"
 
   # severity info = news, not a problem: one message, no "resolved" follow-up.
+  - name: backup-drive
+    rules:
+      # From lab-backup on node-01 (textfile metrics, every 5 minutes). The drive travels with the
+      # owner, so "not attached" is normal; only a long absence is reported.
+      - alert: BackupDriveAway
+        expr: time() - lab_backup_last_connected_timestamp_seconds > 7 * 86400 and on (host) lab_backup_drive_attached == 0
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "The backup drive hasn't been plugged into node-01 for {{ $value | humanizeDuration }}: bring it home and plug it in"
+
+      - alert: BackupDriveUnhealthy
+        expr: lab_backup_drive_healthy == 0 and on (host) lab_backup_drive_attached == 1
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "The backup drive is in trouble. Was it unplugged without lab-backup eject? Plug it back in"
+
+      - alert: ContainerBackupStale
+        expr: time() - lab_backup_last_containers_timestamp_seconds > 36 * 3600 and on (host) lab_backup_drive_attached == 1
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "No container backup on the drive for {{ $value | humanizeDuration }}, although it's plugged in"
+
+      - alert: BackupSpaceHigh
+        expr: |
+          lab_backup_media_used_bytes / lab_backup_media_quota_bytes > 0.8
+            or lab_backup_drive_used_bytes / lab_backup_drive_size_bytes > 0.8
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "Backup space is {{ $value | humanizePercentage }} full: time for a bigger disk or a cloud copy"
+
   - name: info
     rules:
       # Monitoring is off during a power cut, so this is what reports it afterwards.

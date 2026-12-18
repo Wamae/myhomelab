@@ -1,0 +1,161 @@
+#!/bin/bash
+# The portable backup drive, on node-01.
+#
+#   lab-backup attach     unlock and mount the drive, then catch up (run automatically on plug-in)
+#   lab-backup eject      finish running jobs and detach the drive; unplug only after "safe to unplug"
+#   lab-backup status     is the drive in, and how fresh is each backup
+#   lab-backup snapshot   daily snapshots of the media copies, kept 30 days (timer)
+#   lab-backup metrics    write Prometheus metrics for alerts (timer, every 5 minutes)
+#
+# Settings: /etc/lab-backup.conf. The drive is the ZFS pool "backup"; its key is in /etc/zfs/keys.
+set -euo pipefail
+
+POOL=backup
+MEDIA_HOME=/tank/media           # the copy that never leaves the house
+MEDIA_DRIVE=/mnt/backup/media    # the copy on the drive
+STATE=/var/lib/lab-backup
+METRICS=/var/lib/prometheus/node-exporter/lab_backup.prom
+LOCK=/run/lab-backup.lock
+KEEP_DAYS=30
+TELEGRAM_CHAT_ID=""
+# shellcheck source=/dev/null
+[ -r /etc/lab-backup.conf ] && . /etc/lab-backup.conf
+mkdir -p "$STATE"
+
+log() { echo "$*"; logger -t lab-backup -- "$*"; }
+
+say() {   # Telegram message; never fails the job
+  local token=/etc/lab-backup/telegram_token
+  [ -s "$token" ] && [ -n "$TELEGRAM_CHAT_ID" ] || return 0
+  curl -s -m 20 -o /dev/null "https://api.telegram.org/bot$(cat "$token")/sendMessage" \
+    --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" --data-urlencode "text=$1" || true
+}
+
+drive_in() { zpool list -H "$POOL" > /dev/null 2>&1; }
+mark() { date +%s > "$STATE/$1"; }
+age() { local f="$STATE/$1"; [ -s "$f" ] && echo $(( $(date +%s) - $(cat "$f") )) || echo -1; }
+human() { local s=$1; [ "$s" -lt 0 ] && { echo never; return; }; echo "$((s / 3600)) h ago"; }
+
+# Proxmox backups of every container, on whichever PC it runs, to the drive
+backup_containers() {
+  local node ok=1
+  for node in $(pvesh get /nodes --output-format json | python3 -c 'import json,sys; print(" ".join(n["node"] for n in json.load(sys.stdin) if n["status"] == "online"))'); do
+    pvesh create "/nodes/$node/vzdump" --all 1 --storage backup-drive --mode snapshot \
+      --compress zstd --notes-template '{{guestname}}' --quiet 1 > /dev/null || ok=0
+  done
+  [ "$ok" = 1 ]
+}
+
+# New and changed media from the house copy to the drive. Nothing is ever deleted on the drive.
+sync_media() {
+  rsync -a --exclude=.zfs "$MEDIA_HOME/" "$MEDIA_DRIVE/"
+  zfs snapshot -r "$POOL/media@sync-$(date +%F-%H%M)"
+}
+
+attach() {
+  exec 9> "$LOCK"; flock -n 9 || { log "already running"; return 0; }
+  if ! drive_in; then
+    zpool import -N -d /dev/disk/by-id "$POOL"
+  fi
+  zfs load-key -r "$POOL" 2> /dev/null || true
+  zfs mount -a
+  exportfs -ra
+  pvesm set backup-drive --disable 0
+  mark connected
+  log "drive attached"
+  say "💾 Backup drive connected. Catching up now; I'll say when it's safe to unplug."
+
+  local problems=""
+  if [ "$(age containers)" -lt 0 ] || [ "$(age containers)" -gt 86400 ]; then
+    if backup_containers; then mark containers; else problems="$problems containers"; fi
+  fi
+  if sync_media; then mark media; else problems="$problems media"; fi
+  prune_snapshots
+  metrics
+  if [ -z "$problems" ]; then
+    say "✅ Backup drive up to date. Safe to unplug after: lab-backup eject"
+  else
+    say "⚠️ Backup drive: these failed:$problems. Check: lab-backup status"
+  fi
+}
+
+eject() {
+  drive_in || { echo "The drive isn't attached."; return 0; }
+  echo "Waiting for running backups..."
+  while pgrep -x vzdump > /dev/null || pgrep -f "rsync -a --exclude=.zfs $MEDIA_HOME/" > /dev/null; do sleep 10; done
+  exec 9> "$LOCK"; flock 9
+  pvesm set backup-drive --disable 1
+  for node in $(pvesh get /nodes --output-format json | python3 -c 'import json,sys; print(" ".join(n["node"] for n in json.load(sys.stdin) if n["status"] == "online"))'); do
+    ssh -o BatchMode=yes "$node" "umount -l /mnt/pve/backup-drive 2> /dev/null || true"
+  done
+  systemctl is-active -q smbd && smbcontrol smbd close-share TimeMachine 2> /dev/null || true
+  sync
+  zpool export "$POOL"
+  exportfs -ra
+  mark ejected
+  metrics
+  log "drive detached"
+  echo "Safe to unplug the backup drive."
+}
+
+status() {
+  if drive_in; then
+    echo "Drive: attached, $(zpool list -H -o health,capacity "$POOL" | tr '\t' ' ') full"
+  else
+    echo "Drive: not attached (last connected $(human "$(age connected)"))"
+  fi
+  echo "Container backups: $(human "$(age containers)")"
+  echo "Media copied to the drive: $(human "$(age media)")"
+  echo "House copy of media: $(zfs list -H -o used,quota "${MEDIA_HOME#/}" | awk '{print $1" of "$2}')"
+}
+
+snapshot() {
+  zfs snapshot -r "${MEDIA_HOME#/}@daily-$(date +%F)" 2> /dev/null || true
+  drive_in && zfs snapshot -r "$POOL/media@daily-$(date +%F)" 2> /dev/null || true
+  prune_snapshots
+}
+
+prune_snapshots() {
+  local cutoff ds snap day
+  cutoff=$(date -d "-$KEEP_DAYS days" +%F)
+  for ds in "${MEDIA_HOME#/}" "$POOL/media"; do
+    zfs list -H -o name "$ds" > /dev/null 2>&1 || continue
+    zfs list -H -t snapshot -o name -r "$ds" | while read -r snap; do
+      day=$(echo "${snap#*@}" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' || true)
+      [ -n "$day" ] && [[ "$day" < "$cutoff" ]] && zfs destroy "$snap"
+    done
+  done
+}
+
+metrics() {
+  local in=0 health=0 tmp
+  drive_in && in=1
+  [ "$in" = 1 ] && [ "$(zpool list -H -o health "$POOL")" = ONLINE ] && health=1
+  if [ "$health" = 1 ]; then   # the nightly job writes here too, so the newest archive counts
+    local newest
+    newest=$(find /mnt/backup/proxmox/dump -name 'vzdump-*.zst' -printf '%T@\n' 2> /dev/null | sort -n | tail -1)
+    [ -n "$newest" ] && echo "${newest%.*}" > "$STATE/containers"
+  fi
+  tmp=$(mktemp)
+  {
+    echo "# HELP lab_backup_drive_attached 1 if the backup drive is attached to node-01"
+    echo "lab_backup_drive_attached $in"
+    echo "lab_backup_drive_healthy $health"
+    for f in connected containers media; do
+      echo "lab_backup_last_${f}_timestamp_seconds $(cat "$STATE/$f" 2> /dev/null || echo 0)"
+    done
+    zfs list -H -p -o name,used,quota "${MEDIA_HOME#/}" | awk '{print "lab_backup_media_used_bytes{copy=\"house\"} "$2; print "lab_backup_media_quota_bytes{copy=\"house\"} "$3}'
+    [ "$in" = 1 ] && zpool list -H -p -o size,alloc "$POOL" | awk '{print "lab_backup_drive_size_bytes "$1; print "lab_backup_drive_used_bytes "$2}'
+  } > "$tmp"
+  chmod 644 "$tmp"
+  mv "$tmp" "$METRICS"
+}
+
+case "${1:-}" in
+  attach) attach ;;
+  eject) eject ;;
+  status) status ;;
+  snapshot) snapshot ;;
+  metrics) metrics ;;
+  *) sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac

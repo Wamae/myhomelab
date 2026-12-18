@@ -132,3 +132,30 @@ tests:
           - exp_labels: { severity: warning, id: lxc/101, name: monitoring }
             exp_annotations: { summary: "Container monitoring is using 95% of its memory" }
       - { eval_time: 20m, alertname: GuestDiskHigh, exp_alerts: [] }
+
+  - name: the backup drive is only missed after a week away
+    interval: 1m
+    input_series:
+      - { series: 'lab_backup_drive_attached{host="node-01"}', values: '0x10300' }
+      - { series: 'lab_backup_last_connected_timestamp_seconds{host="node-01"}', values: '0x10300' }
+    alert_rule_test:
+      - { eval_time: 100h, alertname: BackupDriveAway, exp_alerts: [] }
+      - eval_time: 170h
+        alertname: BackupDriveAway
+        exp_alerts:
+          - exp_labels: { severity: warning, host: node-01 }
+            exp_annotations: { summary: "The backup drive hasn't been plugged into node-01 for 7d 2h 0m 0s: bring it home and plug it in" }
+
+  - name: a drive pulled out without eject alerts, a plugged-in drive without backups too
+    interval: 1m
+    input_series:
+      - { series: 'lab_backup_drive_attached{host="node-01"}', values: '1x200' }
+      - { series: 'lab_backup_drive_healthy{host="node-01"}', values: '1 0x199' }
+      - { series: 'lab_backup_last_containers_timestamp_seconds{host="node-01"}', values: '0x200' }
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: BackupDriveUnhealthy
+        exp_alerts:
+          - exp_labels: { severity: critical, host: node-01 }
+            exp_annotations: { summary: "The backup drive is in trouble. Was it unplugged without lab-backup eject? Plug it back in" }
+

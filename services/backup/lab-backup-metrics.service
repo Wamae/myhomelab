@@ -1,0 +1,6 @@
+[Unit]
+Description=lab-backup metrics
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lab-backup metrics

@@ -13,3 +13,8 @@ variable "telegram_chat_id" {
   type      = string
   sensitive = true
 }
+
+variable "home_network" {
+  description = "The home network in CIDR form; may use the NAS shares"
+  type        = string
+}

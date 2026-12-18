@@ -1,0 +1,8 @@
+[Unit]
+Description=Attach the backup drive and catch up
+After=zfs-import.target pve-cluster.service nfs-server.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lab-backup attach
+TimeoutStartSec=12h

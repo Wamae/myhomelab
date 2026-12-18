@@ -1,0 +1,2 @@
+# The backup drive was plugged in: unlock it and catch up
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_TYPE}=="zfs_member", ENV{ID_FS_LABEL}=="backup", TAG+="systemd", ENV{SYSTEMD_WANTS}+="lab-backup-attach.service"

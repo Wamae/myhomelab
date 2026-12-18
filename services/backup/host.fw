@@ -1,0 +1,8 @@
+# node-01's own firewall rules, on top of /etc/pve/firewall/cluster.fw. Written by
+# services/backup/install-node01.sh: edit that copy, not the one on the PC.
+[OPTIONS]
+enable: 1
+
+[RULES]
+IN ACCEPT -source @NODE02@ -p tcp -dport 2049 -log nolog # NFS: node-02 writes its backups to the backup drive
+IN ACCEPT -source @LAN@ -p tcp -dport 445 -log nolog # Samba: the Media and TimeMachine shares

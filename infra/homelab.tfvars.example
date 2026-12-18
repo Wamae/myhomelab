@@ -6,3 +6,6 @@ pcs = {
   node-02 = { host = "192.168.X.X", user = "root", key = "~/.ssh/<key>", host_key = "ecdsa-sha2-nistp256 <key>" }
 }
 telegram_chat_id = "<numeric chat id>"
+
+# The home network, CIDR
+home_network = "192.168.X.0/24"

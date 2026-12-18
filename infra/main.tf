@@ -1,5 +1,5 @@
 # The homelab, deployed with OpenTofu. Run it through the pipeline: `just deploy`.
-# Only the security scanner is managed here so far; other services move in one at a time.
+# Managed so far: the security scanner and the backup drive; other services move in one at a time.
 #
 # No providers are downloaded: everything uses OpenTofu's built-in terraform_data over SSH.
 # Trade-off: OpenTofu redeploys when a file in this repo changes, but doesn't notice edits made
@@ -17,5 +17,12 @@ module "security_scan" {
   source           = "./security-scan"
   pi               = var.pi
   pcs              = var.pcs
+  telegram_chat_id = var.telegram_chat_id
+}
+
+module "backup" {
+  source           = "./backup"
+  pcs              = var.pcs
+  home_network     = var.home_network
   telegram_chat_id = var.telegram_chat_id
 }

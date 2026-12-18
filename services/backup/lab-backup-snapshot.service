@@ -1,0 +1,6 @@
+[Unit]
+Description=lab-backup snapshot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lab-backup snapshot

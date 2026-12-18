@@ -5,17 +5,22 @@
 In rough order:
 
 - [ ] 🔌 Recover by itself after a power cut, and warn when monitoring itself is down
-- [ ] 🛟 Backups to a separate disk, then a timed restore drill
+- [ ] 🧪 A timed restore drill: rebuild a service from backup on a clean node
 - [ ] 🔋 A UPS for the PCs, the Pi and the router
 - [ ] 🔐 2FA on Proxmox, and a firewall around each container
 - [ ] 🚫 A second DNS server, so Pi-hole isn't a single point of failure
 - [ ] 🏎️ Gigabit for both PCs: they link at 100 Mb/s. Try a known-good Cat5e/Cat6 cable, then another port
 - [ ] 🗄️ A media share
-- [ ] ☁️ An offsite backup
+- [ ] 📸 Immich, a photo app with search, and phone photo backup to the NAS
+- [ ] 💻 Mac backups with Time Machine to the backup drive
+- [ ] ⏏️ Eject the backup drive from the phone or Mac with one tap
+- [ ] 🎛️ 16 GB of memory in node-01, so the photo app and a failover fit together
+- [ ] ☁️ A cloud copy of the photos and videos, before the media folder fills up
 - [ ] 🏗️ Move the other services to the OpenTofu pipeline, then add Ansible, so a node can be rebuilt with one command
 - [ ] 📶 A separate Wi-Fi network for smart devices, blocked from the rest of the house and monitored
 - [ ] 🧪 An isolated lab network for experiments
 - [ ] 🏷️ Owner: set the GitHub repo's **About** description (gear icon next to About) to *Homelab / Micro datacenter: two mini PCs and a Raspberry Pi running Proxmox, with failover, monitoring and Telegram alerts*
+- [x] 💾 Encrypted backup drive that travels as the offsite copy: nightly container backups, photos and videos, NAS shares, restore drill (2026-12-18)
 - [x] 🔎 Daily vulnerability check to Telegram, deployed with OpenTofu (2026-12-17)
 - [x] 🔐 Key-only SSH, Proxmox firewall and encrypted secrets (2026-12-17)
 - [x] 🌐 HTTPS for every service (2026-12-04)

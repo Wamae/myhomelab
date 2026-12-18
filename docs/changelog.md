@@ -4,6 +4,7 @@
 
 | Date | Change |
 | --- | --- |
+| 2026-12-18 | **Backup drive and NAS:** a 4 TB encrypted drive on node-01 holds nightly backups of every container and a second copy of the photos and videos, and travels along as the offsite copy. node-01 shares `Media`, `Backup Drive` and `TimeMachine`. Four new alerts. See [Storage and backups](storage-and-backups.md). |
 | 2026-12-17 | **One DHCP server:** the router hands out addresses, in a range that no server uses. DHCP in Pi-hole is off; its DNS and ad blocking are unchanged. |
 | 2026-12-17 | **Deploy pipeline:** `just deploy` tests, plans and deploys with OpenTofu. The security check is the first app in it. See [Deploying changes](deploying.md). |
 | 2026-12-17 | **Daily security check:** the Pi looks for known vulnerabilities on every machine and in every app, and reports to Telegram at 08:00. See [Security](security.md). |

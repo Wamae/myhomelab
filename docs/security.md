@@ -17,12 +17,14 @@ Nothing is reachable from the internet. These layers protect the lab from the in
 | From | Allowed |
 | --- | --- |
 | Home network, and Tailscale through the Pi | SSH, Proxmox web UI and consoles, ping |
-| The other PC | Cluster, replication and migration traffic |
+| The other PC | Cluster, replication and migration traffic; node-02 may also write its backups to node-01 (NFS, port 2049) |
+| Home network, and Tailscale through the Pi, to node-01 | The NAS shares (Samba, port 445), user `media` |
 | Monitoring container | The above, plus host metrics on port 9100 |
 | News digest and personal apps containers | Ping only |
 
 Proxmox adds the SSH, web UI and cluster rules itself. Ours are in
-[`services/proxmox/cluster.fw`](https://github.com/Wamae/myhomelab/blob/main/services/proxmox/cluster.fw).
+[`services/proxmox/cluster.fw`](https://github.com/Wamae/myhomelab/blob/main/services/proxmox/cluster.fw), plus node-01's own
+[`services/backup/host.fw`](https://github.com/Wamae/myhomelab/blob/main/services/backup/host.fw).
 Traffic to the containers is not filtered yet.
 
 ## 🔎 Daily security check

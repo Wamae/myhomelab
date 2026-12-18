@@ -85,6 +85,7 @@ Messages start with 🚨 critical, ⚠️ warning, ℹ️ news or ✅ resolved. 
 | `ZfsPoolNotOnline` | A ZFS pool is degraded or faulted |
 | `DiskFailing` | A disk's own health check (SMART) says it is failing |
 | `DiskSpaceCritical` | Under 5 % free |
+| `BackupDriveUnhealthy` | The backup drive is in trouble, usually unplugged without `lab-backup eject` |
 | Personal app down | A personal app is down for 2 min |
 
 ### ⚠️ Warning
@@ -101,6 +102,7 @@ Messages start with 🚨 critical, ⚠️ warning, ℹ️ news or ✅ resolved. 
 | `QuorumDeviceDown` | The Pi's vote is missing, so failover wouldn't work |
 | `ReplicationFailing` | A standby copy keeps failing or is over an hour old |
 | Personal app backup late · errors | No backup for 26 h · more than 3 server errors in 10 min |
+| `BackupDriveAway` · `ContainerBackupStale` · `BackupSpaceHigh` | Backup drive not plugged in for 7 days · plugged in but no container backup for 36 h · media folder over 80 % full ([details](storage-and-backups.md)) |
 | `ScrapeTargetDown` · `ClockNotSynced` | Prometheus can't collect something · a clock has drifted |
 
 ### ℹ️ News

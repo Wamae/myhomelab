@@ -12,6 +12,8 @@ The stuff you only remember you needed at the worst possible time. 😬
 | 💽 Disk filling up | Snapshots are usually the culprit 📸 |
 | 🔄 Planned maintenance | Drain the node, patch, reboot, verify quorum ✅ (`lab-power status`) |
 | 🐳 Docker won't start after a failover | [Runbook](high-availability.md) (corrupt containerd metadata) |
-| 🧨 Total rebuild | By hand: Proxmox, then each service from [`services/`](https://github.com/Wamae/myhomelab/tree/main/services). Only the security check is automated so far: see [Deploying changes](deploying.md) |
+| 🧨 Total rebuild | By hand: Proxmox, then each service from [`services/`](https://github.com/Wamae/myhomelab/tree/main/services). The security check and the backup drive are automated so far: see [Deploying changes](deploying.md) |
 | 🔎 The security check found something | Update what it names, starting with anything attackers already use, then `just scan` to check again |
+| ⏏️ Taking the backup drive along | `ssh root@node-01 lab-backup eject`, unplug after "Safe to unplug". Plug it back in at home: it catches up by itself ([Storage and backups](storage-and-backups.md)) |
+| ♻️ Restore a container or a file | [Storage and backups → Restoring](storage-and-backups.md) |
 | ⚡ Switch the PCs on or off | SSH to the Pi, then `lab-power …` (see [Power](power.md)) |

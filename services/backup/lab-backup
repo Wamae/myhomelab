@@ -22,7 +22,7 @@ TELEGRAM_CHAT_ID=""
 [ -r /etc/lab-backup.conf ] && . /etc/lab-backup.conf
 mkdir -p "$STATE"
 
-log() { echo "$*"; logger -t lab-backup -- "$*"; }
+log() { if [ -t 1 ]; then echo "$*"; fi; logger -t lab-backup -- "$*"; }
 
 say() {   # Telegram message; never fails the job
   local token=/etc/lab-backup/telegram_token
@@ -122,7 +122,7 @@ prune_snapshots() {
     zfs list -H -o name "$ds" > /dev/null 2>&1 || continue
     zfs list -H -t snapshot -o name -r "$ds" | while read -r snap; do
       day=$(echo "${snap#*@}" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' || true)
-      [ -n "$day" ] && [[ "$day" < "$cutoff" ]] && zfs destroy "$snap"
+      if [ -n "$day" ] && [[ "$day" < "$cutoff" ]]; then zfs destroy "$snap"; fi
     done
   done
 }

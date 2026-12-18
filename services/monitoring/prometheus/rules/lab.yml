@@ -234,6 +234,26 @@ groups:
           summary: "{{ $labels.host }} clock is not synchronised"
 
   # severity info = news, not a problem: one message, no "resolved" follow-up.
+  - name: info
+    rules:
+      # Monitoring is off during a power cut, so this is what reports it afterwards.
+      - alert: HostRestarted
+        expr: time() - node_boot_time_seconds < 900
+        labels: { severity: info }
+        annotations:
+          summary: "{{ $labels.host }} started {{ $value | humanizeDuration }} ago"
+
+      # Telegram can't be reached during an outage, so this reports it once the line is back.
+      - alert: InternetWasDown
+        expr: |
+          sum_over_time((probe_success{job="internet"} == bool 0)[12h:1m]) > 2
+            and min_over_time(probe_success{job="internet"}[10m]) == 0
+            and probe_success{job="internet"} == 1
+        for: 1m
+        labels: { severity: info }
+        annotations:
+          summary: "The internet is back. Offline for about {{ $value }} minutes in the last 12 hours"
+
   - name: backup-drive
     rules:
       # From lab-backup on node-01 (textfile metrics, every 5 minutes). The drive travels with the
@@ -267,23 +287,3 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "Backup space is {{ $value | humanizePercentage }} full: time for a bigger disk or a cloud copy"
-
-  - name: info
-    rules:
-      # Monitoring is off during a power cut, so this is what reports it afterwards.
-      - alert: HostRestarted
-        expr: time() - node_boot_time_seconds < 900
-        labels: { severity: info }
-        annotations:
-          summary: "{{ $labels.host }} started {{ $value | humanizeDuration }} ago"
-
-      # Telegram can't be reached during an outage, so this reports it once the line is back.
-      - alert: InternetWasDown
-        expr: |
-          sum_over_time((probe_success{job="internet"} == bool 0)[12h:1m]) > 2
-            and min_over_time(probe_success{job="internet"}[10m]) == 0
-            and probe_success{job="internet"} == 1
-        for: 1m
-        labels: { severity: info }
-        annotations:
-          summary: "The internet is back. Offline for about {{ $value }} minutes in the last 12 hours"

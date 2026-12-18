@@ -15,6 +15,7 @@ In rough order:
 - [ ] 🏗️ Move the other services to the OpenTofu pipeline, then add Ansible, so a node can be rebuilt with one command
 - [ ] 📶 A separate Wi-Fi network for smart devices, blocked from the rest of the house and monitored
 - [ ] 🧪 An isolated lab network for experiments
+- [ ] 🏷️ Owner: set the GitHub repo's **About** description (gear icon next to About) to *Homelab / Micro datacenter: two mini PCs and a Raspberry Pi running Proxmox, with failover, monitoring and Telegram alerts*
 - [x] 🔎 Daily vulnerability check to Telegram, deployed with OpenTofu (2026-12-17)
 - [x] 🔐 Key-only SSH, Proxmox firewall and encrypted secrets (2026-12-17)
 - [x] 🌐 HTTPS for every service (2026-12-04)

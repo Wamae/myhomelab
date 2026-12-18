@@ -103,6 +103,28 @@ Each section has the newest 5 headlines from the last 13 hours. Duplicates remov
 | 🙊 Telemetry | Off: diagnostics, version checks, templates and personalisation disabled |
 | 🩺 Monitoring | Health probe on `/healthz`; a failing n8n container is restarted by the remediator |
 
+## 📸 Photos: Immich
+
+A private Google Photos: browse every photo and video, and **search by what's in them** ("car", "beach",
+"night sky"), by date, place or face. The phone app backs up the camera roll to the NAS.
+
+```
+📱 Immich app ──► Tailscale ──► Immich (CT 108) ──► Media share: phone/YYYY/YYYY-MM-DD/
+💻 Media share (GoPro, photos) ─────────────────► read-only library ──► search, faces, map
+```
+
+| Detail | Value |
+| --- | --- |
+| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:8446` (Tailscale, also for the phone app) · `http://192.168.X.X:2283` (home) |
+| 🖥️ Node | `node-01`, LXC `108` (`photos`: unprivileged Debian 13, 4 vCPU, 3.5 GB, 20 GB on `local-zfs`). Not HA: it stays with node-01's media |
+| 📦 Deployment | Docker Compose, Immich `v4.0.0` (pinned by digest), deployed with [OpenTofu](deploying.md) through `pct`, so the container has no SSH server. Files: [`services/photos/`](https://github.com/Wamae/myhomelab/tree/main/services/photos) |
+| 📂 Files | Phone uploads: `/tank/media/phone` (Media share, copied to the backup drive). GoPro and other photos: read-only library. Thumbnails and video copies: `/tank/immich` (rebuilt if lost, not on the drive) |
+| 🧠 Search | Smart search with the small `ViT-B-32` model, faces, OCR. One job at a time, so node-01's disk and memory stay usable |
+| 🎛️ Memory | Server 1 GB, machine learning 1.25 GB (model unloaded after 5 idle minutes), database 768 MB, Redis 128 MB |
+| 🔐 Secrets | Admin login in `secrets/photos-admin.enc` and the password manager; the database password only in the container's `.env` |
+| 🩺 Monitoring | Health probe on `/api/server/ping` (`ContainerDown` reports it; Docker restarts it itself) |
+| 🧱 Firewall | In the `apps` set: may not reach the Proxmox hosts |
+
 ## 🌱 Personal apps
 
 I also run some personal apps on the servers, with the same failover, monitoring and private access as

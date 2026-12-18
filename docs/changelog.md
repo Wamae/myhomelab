@@ -4,6 +4,7 @@
 
 | Date | Change |
 | --- | --- |
+| 2026-12-18 | **Photo app:** Immich on node-01 (CT 108), on Tailscale port 8446. Search photos and videos by what's in them, by date or face. The GoPro footage is already in it; the phone app comes next. See [Services](services.md). |
 | 2026-12-18 | **Backup drive and NAS:** a 4 TB encrypted drive on node-01 holds nightly backups of every container and a second copy of the photos and videos, and travels along as the offsite copy. node-01 shares `Media`, `Backup Drive` and `TimeMachine`. Four new alerts. See [Storage and backups](storage-and-backups.md). |
 | 2026-12-17 | **One DHCP server:** the router hands out addresses, in a range that no server uses. DHCP in Pi-hole is off; its DNS and ad blocking are unchanged. |
 | 2026-12-17 | **Deploy pipeline:** `just deploy` tests, plans and deploys with OpenTofu. The security check is the first app in it. See [Deploying changes](deploying.md). |

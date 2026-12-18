@@ -70,7 +70,7 @@ Samba, user `media` (password in the password manager and in `secrets/`). From t
 
 On a Mac: Finder → **⌘K** → `smb://192.168.X.X` (node-01).
 
-Media is arranged as `YYYY/YYYY-MM-DD/` by the day it was recorded, with original file names; a README in the
+The phone's photos land in `phone/` through the [photo app](services.md). Media is arranged as `YYYY/YYYY-MM-DD/` by the day it was recorded, with original file names; a README in the
 share explains the layout. Files deleted from `Media` stay on the drive.
 
 ## ♻️ Restoring

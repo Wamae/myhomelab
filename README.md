@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏠 myhomelab
+# 🏠 Homelab / Micro datacenter
 
 **Three little boxes that think they're a datacenter.**
 

@@ -1,4 +1,4 @@
-# 📚 Homelab documentation
+# 📚 Homelab / Micro datacenter documentation
 
 [🏠 Back to the README](https://github.com/Wamae/myhomelab/blob/main/README.md)
 

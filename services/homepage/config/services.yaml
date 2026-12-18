@@ -49,3 +49,10 @@
         href: "http://{{HOMEPAGE_VAR_PIHOLE_IP}}/admin"
         description: DNS + ad blocking on the Pi (node-03)
         siteMonitor: "http://{{HOMEPAGE_VAR_PIHOLE_IP}}/admin/"
+
+- Media:
+    - Photos:
+        icon: immich.png
+        href: "http://{{HOMEPAGE_VAR_PHOTOS_IP}}:2283"
+        description: Immich · photos and videos, search by what's in them
+        siteMonitor: "http://{{HOMEPAGE_VAR_PHOTOS_IP}}:2283/api/server/ping"

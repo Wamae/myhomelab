@@ -8,6 +8,7 @@ policy_in: DROP
 policy_out: ACCEPT
 
 [IPSET apps] # containers with no business on the hosts
+192.168.X.X # photo app
 192.168.X.X # n8n
 192.168.X.X # personal apps
 

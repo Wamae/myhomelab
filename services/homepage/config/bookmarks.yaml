@@ -2,6 +2,9 @@
     - myhomelab repo:
         - abbr: GH
           href: https://github.com/Wamae/myhomelab
+    - Lab docs (GitBook):
+        - abbr: GB
+          href: https://app.gitbook.com
     - Homepage docs:
         - abbr: HP
           href: https://gethomepage.dev

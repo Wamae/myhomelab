@@ -12,8 +12,8 @@ variable "ssid" {
   description = "The smart-device network's name"
   type        = string
   validation {
-    condition     = can(regex("^[A-Za-z0-9 _-]{1,32}$", var.ssid))
-    error_message = "Use letters, digits, spaces, _ or -, at most 32."
+    condition     = can(regex("^[ -&(-~]{1,32}$", var.ssid))
+    error_message = "Use up to 32 plain (ASCII) characters, no single quote: the name is passed to the Pi in single quotes."
   }
 }
 

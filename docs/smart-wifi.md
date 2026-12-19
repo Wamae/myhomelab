@@ -8,7 +8,7 @@ not the PCs, not the Pi, not phones or laptops in the house. Everything they do 
 
 ```mermaid
 graph LR
-    D["🧺 Smart devices"] -->|"Wi-Fi: Home Devices"| P["🍓 Pi<br/>firewall, DHCP, Pi-hole"]
+    D["🧺 Smart devices"] -->|"smart-device Wi-Fi"| P["🍓 Pi<br/>firewall, DHCP, Pi-hole"]
     P -->|"internet only"| R["🌍 Router → internet"]
     P -.->|"❌ refused, logged, alert"| H["🏠 Home network,<br/>Tailscale, the Pi"]
     A["📱 Maker's app"] -->|"through the maker's cloud"| R
@@ -16,10 +16,11 @@ graph LR
 
 ## 📲 Adding a device
 
-1. On the device, or in the maker's app, pick the Wi-Fi network **Home Devices**. The password is in the
-   password manager (and encrypted in `secrets/smart-wifi.enc`).
+1. On the device, or in the maker's app, pick the smart-device Wi-Fi. Its name and password are in the
+   password manager (the name is `smart_wifi_ssid` in the private settings, the password is encrypted in
+   `secrets/smart-wifi.enc`).
 2. If the app wants the phone on the same network while it sets the device up, join the phone to
-   **Home Devices** for those few minutes, then move it back to the home Wi-Fi. The app keeps working from
+   the smart-device Wi-Fi for those few minutes, then move it back to the home Wi-Fi. The app keeps working from
    anywhere afterwards, through the maker's cloud.
 3. A Telegram message says a new device joined, with its name and hardware (MAC) address. **If it isn't
    yours, change the Wi-Fi password** (below).

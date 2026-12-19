@@ -34,6 +34,7 @@ certificate**, renewed automatically, reachable **only from devices on the tailn
 | `…:8443` | 📊 Grafana |
 | `…:5678` | 🗞️ n8n |
 | `…:8446` | 📸 Photos (Immich, also for its phone app) |
+| `…:8447` | ✍️ DocuSeal (document signing) |
 | `…:9443/admin/` | 🚫 Pi-hole |
 | `…:8006` · `…:8007` | 🖥️ Proxmox `node-01` · `node-02` (no certificate warning any more) |
 

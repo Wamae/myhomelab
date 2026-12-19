@@ -4,6 +4,7 @@
 
 | Date | Change |
 | --- | --- |
+| 2026-12-19 | **DocuSeal:** sign PDFs and prepare them for signing, on node-02 (CT 109) with failover, on Tailscale port 8447 and on Homepage. Private: only devices on Tailscale or at home. See [Services](services.md). |
 | 2026-12-19 | **Smart-device Wi-Fi:** the Pi broadcasts a separate network for smart devices, starting with the washing machine. Internet only, every lookup through Pi-hole, and Telegram alerts when a device joins or tries to reach the house. See [Smart-device Wi-Fi](smart-wifi.md). |
 | 2026-12-19 | **Photo app memory:** the Immich server gets 2 GB (was 1 GB), after thumbnails of big phone photos went past the limit. |
 | 2026-12-19 | **Photo app guide:** how to search, back up the phone and look after Immich, in [Photos and videos](photos.md). The Homepage Photos tile now opens the Tailscale address, so it works away from home too. |

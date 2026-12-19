@@ -126,6 +126,27 @@ How to use it, back up the phone and look after it: [Photos and videos](photos.m
 | 🩺 Monitoring | Health probe on `/api/server/ping` (`ContainerDown` reports it; Docker restarts it itself) |
 | 🧱 Firewall | In the `apps` set: may not reach the Proxmox hosts |
 
+## ✍️ Documents: DocuSeal
+
+Sign PDFs, and prepare documents for others to sign: upload a PDF, drag signature, date and text fields
+onto it, then share the signing link. Signed copies carry an audit trail. Private like everything else,
+so only devices on Tailscale or at home can open it, and links are shared by hand (no email set up).
+
+| Detail | Value |
+| --- | --- |
+| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:8447` (Tailscale) · `http://192.168.X.X:3000` (home) · the **DocuSeal** tile on Homepage |
+| 👤 Login | Owner account in `secrets/docuseal-admin.enc` and the password manager. Name, email and password can be changed in its **Settings** |
+| 🖥️ Node | `node-02`, LXC `109` (`docuseal`: unprivileged Debian 13, 2 vCPU, 1 GB, 8 GB on `local-zfs`), replicated to `node-01` and HA like the services above |
+| 📦 Deployment | Docker Compose, DocuSeal `3.4.3` (pinned by digest), deployed with [OpenTofu](deploying.md) through `pct`. Files: [`services/docuseal/`](https://github.com/Wamae/myhomelab/tree/main/services/docuseal) |
+| 📂 Data | Documents, signatures and settings in `/opt/docuseal/data` (its built-in SQLite database), so they are in the nightly container backup and the standby copy |
+| 🩺 Monitoring | Health probe on `/up` (`ContainerDown` reports it; Docker restarts it itself) |
+| 🧱 Firewall | In the `apps` set: may not reach the Proxmox hosts |
+
+- **Upgrading:** read the release notes, put the new version and digest in `docker-compose.yml`, `just deploy`.
+  The deploy targets node-02, so run it while DocuSeal is at home there.
+- **Someone outside Tailscale needs to sign:** it would need a public address (Tailscale Funnel). Not set up:
+  decide that when it's needed.
+
 ## 🌱 Personal apps
 
 I also run some personal apps on the servers, with the same failover, monitoring and private access as

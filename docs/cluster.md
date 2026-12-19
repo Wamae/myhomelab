@@ -27,6 +27,8 @@ graph LR
 | 📊 CT 101 | `monitoring` | `192.168.X.X` | Prometheus, Grafana, Alertmanager, remediator |
 | 🗞️ CT 102 | `n8n` | `192.168.X.X` | News digest |
 | 🌱 CT 103 | – | `192.168.X.X` | Personal apps |
+| 📸 CT 108 | `photos` (node-01) | `192.168.X.X` | Immich photo app |
+| ✍️ CT 109 | `docuseal` | `192.168.X.X` | DocuSeal document signing |
 
 Containers are unprivileged Debian 13 LXCs with Docker inside. Real addresses are kept out of git.
 

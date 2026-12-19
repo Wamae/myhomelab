@@ -12,7 +12,7 @@ The stuff you only remember you needed at the worst possible time. 😬
 | 💽 Disk filling up | Snapshots are usually the culprit 📸 |
 | 🔄 Planned maintenance | Drain the node, patch, reboot, verify quorum ✅ (`lab-power status`) |
 | 🐳 Docker won't start after a failover | [Runbook](high-availability.md) (corrupt containerd metadata) |
-| 🧨 Total rebuild | By hand: Proxmox, then each service from [`services/`](https://github.com/Wamae/myhomelab/tree/main/services). The security check, the backup drive, the photo app and the smart-device Wi-Fi are automated so far: see [Deploying changes](deploying.md) |
+| 🧨 Total rebuild | By hand: Proxmox, then each service from [`services/`](https://github.com/Wamae/myhomelab/tree/main/services). The security check, the backup drive, the photo app, the smart-device Wi-Fi and DocuSeal are automated so far: see [Deploying changes](deploying.md) |
 | 🔎 The security check found something | Update what it names, starting with anything attackers already use, then `just scan` to check again |
 | ⏏️ Taking the backup drive along | `ssh root@node-01 lab-backup eject`, unplug after "Safe to unplug". Plug it back in at home: it catches up by itself ([Storage and backups](storage-and-backups.md)) |
 | 📸 Photo app: phone backup, upgrade, slow | [Photos and videos](photos.md) |

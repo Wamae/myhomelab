@@ -4,6 +4,7 @@
 
 Homepage (CT 100), monitoring (CT 101), n8n (CT 102) and personal apps (CT 103) are **HA resources**: if `node-02` goes off or
 dies, Proxmox starts them on `node-01` by itself, and moves them back when `node-02` returns.
+DocuSeal (CT 109) is one too, from 2026-12-19; its failover has not been drilled yet.
 
 ```
 node-02 runs CT 100–103 ──(ZFS copy every 10 min)──► node-01 holds the copies

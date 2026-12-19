@@ -20,6 +20,7 @@ In rough order:
 - [ ] 🏗️ Move the other services to the OpenTofu pipeline, then add Ansible, so a node can be rebuilt with one command
 - [ ] 🧪 An isolated lab network for experiments
 - [ ] 🏷️ Owner: set the GitHub repo's **About** description (gear icon next to About) to *Homelab / Micro datacenter: two mini PCs and a Raspberry Pi running Proxmox, with failover, monitoring and Telegram alerts*
+- [x] ✍️ DocuSeal for signing documents, private, with failover (2026-12-19)
 - [x] 📶 Smart-device Wi-Fi from the Pi: internet only, every lookup through Pi-hole, alerts for new devices and blocked attempts (2026-12-19)
 - [x] 📸 Immich photo app on node-01: search by content, date and face, linked from Homepage (2026-12-18)
 - [x] 💾 Encrypted backup drive that travels as the offsite copy: nightly container backups, photos and videos, NAS shares, restore drill (2026-12-18)

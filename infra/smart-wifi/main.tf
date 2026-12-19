@@ -1,8 +1,9 @@
 # The smart-device Wi-Fi: the Pi's built-in Wi-Fi as a separate, internet-only network.
 # The files are in services/smart-wifi.
 locals {
-  app   = "${path.module}/../../services/smart-wifi"
-  files = ["install-pi.sh", "smart-wifi.nft", "smart-wifi-firewall.service", "smart-wifi-dhcp.service"]
+  app = "${path.module}/../../services/smart-wifi"
+  files = ["install-pi.sh", "smart-wifi.nft", "smart-wifi-firewall.service", "smart-wifi-dhcp.service",
+  "smart-wifi-metrics", "smart-wifi-metrics.service", "smart-wifi-metrics.timer"]
 }
 
 resource "terraform_data" "smart_wifi" {

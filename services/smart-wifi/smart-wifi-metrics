@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Prometheus metrics for the smart-device Wi-Fi, written for node_exporter's textfile collector.
+
+Run every minute by smart-wifi-metrics.timer. Per device (by MAC address, named from its DHCP lease):
+connected or not, bytes sent and received, packets refused by the firewall, and when it was first seen.
+"""
+import json
+import os
+import re
+import subprocess
+import tempfile
+import time
+
+OUT = "/var/lib/prometheus/node-exporter/smart_wifi.prom"
+LEASES = "/var/lib/smart-wifi/leases"
+SEEN = "/var/lib/smart-wifi/seen.json"
+
+
+def run(*cmd):
+    return subprocess.run(cmd, capture_output=True, text=True, check=False).stdout
+
+
+def label(value):
+    return str(value).replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")
+
+
+def leases():
+    """MAC -> (ip, name) from dnsmasq's lease file: expiry mac ip name client-id."""
+    out = {}
+    try:
+        with open(LEASES) as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) >= 4:
+                    out[parts[1].lower()] = (parts[2], "" if parts[3] == "*" else parts[3])
+    except FileNotFoundError:
+        pass
+    return out
+
+
+def stations():
+    return {m.lower() for m in re.findall(r"^Station ([0-9a-fA-F:]{17})", run("iw", "dev", "wlan0", "station", "dump"), re.M)}
+
+
+def counters(name):
+    """IP -> bytes / packets from one of the firewall's per-device sets."""
+    out = {}
+    try:
+        data = json.loads(run("nft", "-j", "list", "set", "inet", "smart_wifi", name) or "{}")
+    except json.JSONDecodeError:
+        return out
+    for item in data.get("nftables", []):
+        for elem in item.get("set", {}).get("elem", []):
+            e = elem.get("elem", {}) if isinstance(elem, dict) else {}
+            if "counter" in e:
+                out[e["val"]] = e["counter"]
+    return out
+
+
+def main():
+    now = int(time.time())
+    up = 1 if re.search(r"^\s*type AP$", run("iw", "dev", "wlan0", "info"), re.M) else 0
+    lease = leases()
+    here = stations()
+    try:
+        with open(SEEN) as f:
+            seen = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        seen = {}
+    for mac in here | set(lease):
+        seen.setdefault(mac, now)
+
+    sent, received, refused = counters("sent"), counters("received"), counters("refused")
+    lines = [
+        "# HELP smart_wifi_up 1 if the smart-device Wi-Fi is broadcasting",
+        "# TYPE smart_wifi_up gauge",
+        f"smart_wifi_up {up}",
+        "# HELP smart_wifi_devices_connected Devices connected to the smart-device Wi-Fi now",
+        "# TYPE smart_wifi_devices_connected gauge",
+        f"smart_wifi_devices_connected {len(here)}",
+    ]
+    metrics = {
+        "connected": ("gauge", "1 if the device is connected now"),
+        "first_seen_timestamp_seconds": ("gauge", "When the device first joined"),
+        "sent_bytes_total": ("counter", "Bytes the device sent to the internet"),
+        "received_bytes_total": ("counter", "Bytes the device received from the internet"),
+        "refused_packets_total": ("counter", "Packets the firewall refused: the home network, Tailscale or the Pi"),
+    }
+    rows = {k: [] for k in metrics}
+    for mac in sorted(seen):
+        ip, name = lease.get(mac, ("", ""))
+        labels = f'mac="{label(mac)}",ip="{label(ip)}",name="{label(name or mac)}"'
+        rows["connected"].append(f"smart_wifi_device_connected{{{labels}}} {1 if mac in here else 0}")
+        rows["first_seen_timestamp_seconds"].append(f"smart_wifi_device_first_seen_timestamp_seconds{{{labels}}} {seen[mac]}")
+        for key, source, field in (("sent_bytes_total", sent, "bytes"), ("received_bytes_total", received, "bytes"),
+                                   ("refused_packets_total", refused, "packets")):
+            if ip in source:
+                rows[key].append(f"smart_wifi_device_{key}{{{labels}}} {source[ip][field]}")
+    for key, (kind, text) in metrics.items():
+        lines += [f"# HELP smart_wifi_device_{key} {text}", f"# TYPE smart_wifi_device_{key} {kind}", *rows[key]]
+
+    for path, body in ((SEEN, json.dumps(seen, indent=1)), (OUT, "\n".join(lines) + "\n")):
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+        with os.fdopen(fd, "w") as f:
+            f.write(body)
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, path)
+
+
+if __name__ == "__main__":
+    main()

@@ -4,6 +4,32 @@ rule_files: [../rules/lab.yml]
 evaluation_interval: 1m
 
 tests:
+  - name: the smart-device Wi-Fi reports new devices, blocked attempts and outages
+    interval: 1m
+    input_series:
+      - { series: 'smart_wifi_up{host="node-03"}', values: '1x10 0x10' }
+      - { series: 'smart_wifi_device_first_seen_timestamp_seconds{host="node-03",mac="aa:bb:cc:dd:ee:ff",ip="192.0.2.60",name="washer"}', values: '60x30' }
+      - { series: 'smart_wifi_device_refused_packets_total{host="node-03",mac="aa:bb:cc:dd:ee:ff",ip="192.0.2.60",name="washer"}', values: '0x5 3x25' }
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: SmartWifiNewDevice
+        exp_alerts:
+          - exp_labels: { severity: info, host: node-03, mac: "aa:bb:cc:dd:ee:ff", ip: 192.0.2.60, name: washer }
+            exp_annotations: { summary: "New device on the smart-device Wi-Fi: washer (aa:bb:cc:dd:ee:ff, 192.0.2.60). Not yours? Change the Wi-Fi password" }
+      - { eval_time: 20m, alertname: SmartWifiNewDevice, exp_alerts: [] }
+      - { eval_time: 4m, alertname: SmartDeviceRefused, exp_alerts: [] }
+      - eval_time: 8m
+        alertname: SmartDeviceRefused
+        exp_alerts:
+          - exp_labels: { severity: warning, host: node-03, mac: "aa:bb:cc:dd:ee:ff", ip: 192.0.2.60, name: washer }
+            exp_annotations: { summary: "washer on the smart-device Wi-Fi tried to reach the home network or the Pi, and was blocked" }
+      - { eval_time: 13m, alertname: SmartWifiDown, exp_alerts: [] }
+      - eval_time: 17m
+        alertname: SmartWifiDown
+        exp_alerts:
+          - exp_labels: { severity: warning, host: node-03 }
+            exp_annotations: { summary: "The smart-device Wi-Fi on node-03 is down: smart devices are offline" }
+
   - name: the backup drive is only missed after a week away
     interval: 1m
     input_series:

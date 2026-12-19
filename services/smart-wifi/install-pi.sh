@@ -36,9 +36,11 @@ dhcp-option=option:router,$ip
 dhcp-option=option:dns-server,$ip
 dhcp-leasefile=/var/lib/smart-wifi/leases
 EOF
-install -m 644 smart-wifi-firewall.service smart-wifi-dhcp.service /etc/systemd/system/
+install -m 755 smart-wifi-metrics /usr/local/sbin/smart-wifi-metrics
+install -m 644 smart-wifi-firewall.service smart-wifi-dhcp.service smart-wifi-metrics.service smart-wifi-metrics.timer /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable -q smart-wifi-firewall.service smart-wifi-dhcp.service
+systemctl enable -q --now smart-wifi-metrics.timer
 systemctl restart smart-wifi-firewall.service
 
 # Wi-Fi rules of the country the Pi is in (channels and power)
@@ -56,4 +58,11 @@ nmcli connection add type wifi ifname wlan0 con-name smart-wifi autoconnect yes 
 nmcli connection up smart-wifi > /dev/null
 
 systemctl restart smart-wifi-dhcp.service
+
+# node_exporter reports the DHCP service's state along with Pi-hole's and Tailscale's
+f=/etc/default/prometheus-node-exporter
+if ! grep -q smart-wifi-dhcp "$f"; then
+  sed -i 's/unit-include=(pihole-FTL|/unit-include=(smart-wifi-dhcp|pihole-FTL|/' "$f"
+  systemctl restart prometheus-node-exporter
+fi
 echo "smart-wifi: '$ssid' on channel $channel, devices get $base.50-$base.199"

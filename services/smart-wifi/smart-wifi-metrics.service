@@ -1,0 +1,6 @@
+[Unit]
+Description=Metrics for the smart-device Wi-Fi
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/smart-wifi-metrics

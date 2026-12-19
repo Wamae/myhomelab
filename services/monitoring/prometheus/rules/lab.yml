@@ -287,3 +287,28 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "Backup space is {{ $value | humanizePercentage }} full: time for a bigger disk or a cloud copy"
+
+  - name: smart-wifi
+    rules:
+      # From smart-wifi-metrics on the Pi (textfile metrics, every minute)
+      - alert: SmartWifiDown
+        expr: |
+          smart_wifi_up == 0
+            or node_systemd_unit_state{name="smart-wifi-dhcp.service", state="active"} == 0
+            or time() - node_textfile_mtime_seconds{file=~".*smart_wifi.prom"} > 600
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "The smart-device Wi-Fi on {{ $labels.host }} is down: smart devices are offline"
+
+      - alert: SmartWifiNewDevice
+        expr: time() - smart_wifi_device_first_seen_timestamp_seconds < 900
+        labels: { severity: info }
+        annotations:
+          summary: "New device on the smart-device Wi-Fi: {{ $labels.name }} ({{ $labels.mac }}, {{ $labels.ip }}). Not yours? Change the Wi-Fi password"
+
+      - alert: SmartDeviceRefused
+        expr: increase(smart_wifi_device_refused_packets_total[15m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.name }} on the smart-device Wi-Fi tried to reach the home network or the Pi, and was blocked"

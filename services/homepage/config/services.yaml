@@ -53,6 +53,6 @@
 - Media:
     - Photos:
         icon: immich.png
-        href: "http://{{HOMEPAGE_VAR_PHOTOS_IP}}:2283"
-        description: Immich · photos and videos, search by what's in them
+        href: "https://{{HOMEPAGE_VAR_PI_TAILSCALE}}:8446"
+        description: Immich · photos and videos, search by what's in them (Tailscale)
         siteMonitor: "http://{{HOMEPAGE_VAR_PHOTOS_IP}}:2283/api/server/ping"

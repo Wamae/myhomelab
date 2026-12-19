@@ -7,6 +7,7 @@
 * [Turning the lab on and off](power.md "Power on and off")
 * [Remote access](remote-access.md "Remote access")
 * [Services](services.md "Services")
+* [Photos and videos](photos.md "Photos and videos")
 
 ## When something breaks
 

@@ -4,7 +4,7 @@
 
 Change a file in the repo, run one command, and [OpenTofu](https://opentofu.org) puts it on the right machines.
 
-> ℹ️ So far the daily security check and the backup drive with the NAS shares are deployed this way. The other services move over one at a time; until
+> ℹ️ So far the daily security check, the backup drive with the NAS shares, and the [photo app](photos.md) are deployed this way. The other services move over one at a time; until
 > then, copy their files from [`services/`](https://github.com/Wamae/myhomelab/tree/main/services) by hand.
 
 ## ⚡ The commands

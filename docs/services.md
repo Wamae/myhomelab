@@ -107,6 +107,7 @@ Each section has the newest 5 headlines from the last 13 hours. Duplicates remov
 
 A private Google Photos: browse every photo and video, and **search by what's in them** ("car", "beach",
 "night sky"), by date, place or face. The phone app backs up the camera roll to the NAS.
+How to use it, back up the phone and look after it: [Photos and videos](photos.md).
 
 ```
 📱 Immich app ──► Tailscale ──► Immich (CT 108) ──► Media share: phone/YYYY/YYYY-MM-DD/

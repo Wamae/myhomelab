@@ -12,6 +12,7 @@ The details behind the [README](https://github.com/Wamae/myhomelab/blob/main/REA
 | 🔐 Connect from outside, or add a device | [Remote access](remote-access.md) |
 | 🏗️ Deploy a change | [Deploying changes](deploying.md) |
 | 🚀 See how a service is set up | [Services](services.md) |
+| 📸 Find photos or back up the phone | [Photos and videos](photos.md) |
 | 🛡️ Know what happens when a PC dies | [High availability](high-availability.md) |
 | 🧊 Look up the cluster and network | [Cluster and network](cluster.md) |
 | 🖥️ Check the hardware | [Hardware](hardware.md) |

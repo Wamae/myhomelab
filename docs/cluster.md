@@ -22,7 +22,7 @@ graph LR
 | --- | --- | --- | --- |
 | 🖥️ PC 1 | `node-01.home.arpa` | `192.168.X.X` | Standby: replicas of every container, takes over if node-02 fails |
 | 🖥️ PC 2 | `node-02.home.arpa` | `192.168.X.X` | Runs the services |
-| 🍓 Pi | `node-03` (OS hostname still `raspberrypi`) | `192.168.X.X` | Quorum vote, Pi-hole DNS, Tailscale, `lab-power`; always on |
+| 🍓 Pi | `node-03` (OS hostname still `raspberrypi`) | `192.168.X.X` | Quorum vote, Pi-hole DNS, Tailscale, `lab-power`, the [smart-device Wi-Fi](smart-wifi.md) (its own `192.168.X.X/24`); always on |
 | 🏡 CT 100 | `homepage` | `192.168.X.X` | Homepage |
 | 📊 CT 101 | `monitoring` | `192.168.X.X` | Prometheus, Grafana, Alertmanager, remediator |
 | 🗞️ CT 102 | `n8n` | `192.168.X.X` | News digest |

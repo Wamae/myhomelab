@@ -8,6 +8,7 @@
 * [Remote access](remote-access.md "Remote access")
 * [Services](services.md "Services")
 * [Photos and videos](photos.md "Photos and videos")
+* [Smart-device Wi-Fi](smart-wifi.md "Smart-device Wi-Fi")
 
 ## When something breaks
 

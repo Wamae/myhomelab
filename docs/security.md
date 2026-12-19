@@ -27,6 +27,8 @@ Proxmox adds the SSH, web UI and cluster rules itself. Ours are in
 [`services/backup/host.fw`](https://github.com/Wamae/myhomelab/blob/main/services/backup/host.fw).
 Traffic to the containers is not filtered yet.
 
+Smart devices are on a [Wi-Fi network of their own](smart-wifi.md) that reaches only the internet.
+
 ## 🔎 Daily security check
 
 Every day at **08:00** the Pi compares what is installed with the known vulnerabilities and sends one Telegram message:

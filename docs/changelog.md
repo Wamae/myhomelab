@@ -4,6 +4,8 @@
 
 | Date | Change |
 | --- | --- |
+| 2026-12-19 | **Smart-device Wi-Fi:** the Pi broadcasts a separate network for smart devices, starting with the washing machine. Internet only, every lookup through Pi-hole, and Telegram alerts when a device joins or tries to reach the house. See [Smart-device Wi-Fi](smart-wifi.md). |
+| 2026-12-19 | **Photo app memory:** the Immich server gets 2 GB (was 1 GB), after thumbnails of big phone photos went past the limit. |
 | 2026-12-19 | **Photo app guide:** how to search, back up the phone and look after Immich, in [Photos and videos](photos.md). The Homepage Photos tile now opens the Tailscale address, so it works away from home too. |
 | 2026-12-18 | **Photo app:** Immich on node-01 (CT 108), on Tailscale port 8446. Search photos and videos by what's in them, by date or face. The GoPro footage is already in it; the phone app comes next. See [Services](services.md). |
 | 2026-12-18 | **Backup drive and NAS:** a 4 TB encrypted drive on node-01 holds nightly backups of every container and a second copy of the photos and videos, and travels along as the offsite copy. node-01 shares `Media`, `Backup Drive` and `TimeMachine`. Four new alerts. See [Storage and backups](storage-and-backups.md). |

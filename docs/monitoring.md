@@ -103,6 +103,7 @@ Messages start with 🚨 critical, ⚠️ warning, ℹ️ news or ✅ resolved. 
 | `ReplicationFailing` | A standby copy keeps failing or is over an hour old |
 | Personal app backup late · errors | No backup for 26 h · more than 3 server errors in 10 min |
 | `BackupDriveAway` · `ContainerBackupStale` · `BackupSpaceHigh` | Backup drive not plugged in for 7 days · plugged in but no container backup for 36 h · media folder over 80 % full ([details](storage-and-backups.md)) |
+| `SmartWifiDown` · `SmartDeviceRefused` | The smart-device Wi-Fi is down · a smart device tried to reach the home network or the Pi ([details](smart-wifi.md)) |
 | `ScrapeTargetDown` · `ClockNotSynced` | Prometheus can't collect something · a clock has drifted |
 
 ### ℹ️ News
@@ -111,6 +112,7 @@ Messages start with 🚨 critical, ⚠️ warning, ℹ️ news or ✅ resolved. 
 | --- | --- |
 | `HostRestarted` | A device started in the last 15 min. After a power cut, this is how you find out |
 | `InternetWasDown` | The internet is back after an outage of more than 2 min |
+| `SmartWifiNewDevice` | A device joined the smart-device Wi-Fi for the first time |
 
 > ℹ️ **Blind spot:** Prometheus runs on the PCs, so while both are off nothing can alert. `HostRestarted`
 > reports it once they are back. A watcher on the Pi is on the [roadmap](roadmap.md).

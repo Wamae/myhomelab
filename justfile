@@ -11,7 +11,7 @@ check:
     {{tofu}} init -input=false > /dev/null
     {{tofu}} fmt -check -recursive
     {{tofu}} validate
-    shellcheck scripts/lab-secrets services/security-scan/lab-scan-agent services/security-scan/*.sh services/backup/*.sh services/photos/*.sh services/smart-wifi/*.sh
+    shellcheck scripts/lab-secrets services/security-scan/lab-scan-agent services/security-scan/*.sh services/backup/*.sh services/photos/*.sh services/smart-wifi/*.sh services/docuseal/*.sh
     cd services/security-scan && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q test_lab_scan
 
 # Show what a deploy would change

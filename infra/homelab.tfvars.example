@@ -19,3 +19,7 @@ dns            = "192.168.X.X"
 smart_wifi_address = "192.168.X.1/24"
 smart_wifi_ssid    = "<network name>"
 wifi_country       = "<two-letter code>"
+
+# DocuSeal (CT 109) and the address its signing links use
+docuseal_address   = "192.168.X.X/24"
+docuseal_link_host = "homelab-pi.<tailnet>.ts.net:8447"

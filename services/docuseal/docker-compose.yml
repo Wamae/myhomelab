@@ -1,0 +1,17 @@
+# DocuSeal, document signing, in CT 109 on node-02. Based on DocuSeal's own docker-compose.yml, with
+# changes: the image pinned by digest, its built-in SQLite database instead of PostgreSQL (one owner,
+# and the whole app then lives in /opt/docuseal/data, so it is in the container's backup and standby
+# copy), no Caddy (Tailscale on the Pi serves HTTPS) and a memory limit.
+name: docuseal
+
+services:
+  docuseal:
+    container_name: docuseal
+    image: docker.io/docuseal/docuseal:3.4.3@sha256:c6c0c3de772b43d11399316b67cfe64c240ac4ca48a84f1e2caf50a833f1beb3
+    volumes:
+      - ./data:/data/docuseal
+    env_file: .env
+    ports:
+      - "3000:3000"
+    mem_limit: 768m
+    restart: always

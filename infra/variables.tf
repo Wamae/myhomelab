@@ -48,3 +48,13 @@ variable "wifi_country" {
   description = "Two-letter country code for the Pi's Wi-Fi"
   type        = string
 }
+
+variable "docuseal_address" {
+  description = "DocuSeal's container (CT 109), CIDR form"
+  type        = string
+}
+
+variable "docuseal_link_host" {
+  description = "The address DocuSeal's signing links use: the Pi's Tailscale name and port 8447"
+  type        = string
+}

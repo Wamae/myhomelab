@@ -1,5 +1,5 @@
 # The homelab, deployed with OpenTofu. Run it through the pipeline: `just deploy`.
-# Managed so far: the security scanner, the backup drive, the photo app and the smart-device Wi-Fi; other services move in one at a time.
+# Managed so far: the security scanner, the backup drive, the photo app, the smart-device Wi-Fi and DocuSeal; other services move in one at a time.
 #
 # No providers are downloaded: everything uses OpenTofu's built-in terraform_data over SSH.
 # Trade-off: OpenTofu redeploys when a file in this repo changes, but doesn't notice edits made
@@ -41,4 +41,13 @@ module "smart_wifi" {
   address = var.smart_wifi_address
   ssid    = var.smart_wifi_ssid
   country = var.wifi_country
+}
+
+module "docuseal" {
+  source    = "./docuseal"
+  pcs       = var.pcs
+  address   = var.docuseal_address
+  gateway   = var.gateway
+  dns       = var.dns
+  link_host = var.docuseal_link_host
 }

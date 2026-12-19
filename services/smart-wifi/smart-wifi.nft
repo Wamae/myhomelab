@@ -1,0 +1,76 @@
+#!/usr/sbin/nft -f
+# The smart-device Wi-Fi (wlan0 on the Pi): internet only. Devices on it can't reach the home network,
+# Tailscale or the Pi itself, apart from DHCP and DNS (Pi-hole). Nothing from outside can open a
+# connection to them. Loaded by smart-wifi-firewall.service before NetworkManager starts the network.
+#
+# Only traffic on wlan0 is matched here; the rest of the Pi's firewall (Tailscale's) is untouched.
+# Per-device counters feed smart-wifi-metrics, which turns them into Prometheus metrics.
+
+table inet smart_wifi
+delete table inet smart_wifi
+
+table inet smart_wifi {
+	# Bytes and packets per device, to and from the internet
+	set sent {
+		type ipv4_addr; size 256; flags dynamic, timeout; timeout 7d; counter
+	}
+	set received {
+		type ipv4_addr; size 256; flags dynamic, timeout; timeout 7d; counter
+	}
+	# What each device tried and was refused
+	set refused {
+		type ipv4_addr; size 256; flags dynamic, timeout; timeout 7d; counter
+	}
+
+	set private {
+		type ipv4_addr; flags interval
+		elements = { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16,
+		             172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3 }
+	}
+
+	chain input {
+		type filter hook input priority filter - 10; policy accept;
+		iifname != "wlan0" accept
+		ct state established,related accept
+		udp dport 67 accept comment "DHCP"
+		meta l4proto { tcp, udp } th dport 53 accept comment "DNS, through Pi-hole"
+		icmp type echo-request limit rate 5/second accept
+		# Chatter every network has (device discovery, broadcasts): dropped, not reported
+		fib daddr type { broadcast, multicast } drop
+		jump refuse
+	}
+
+	chain forward {
+		type filter hook forward priority filter - 10; policy accept;
+		iifname "wlan0" jump from_devices
+		oifname "wlan0" jump to_devices
+	}
+
+	chain from_devices {
+		ip daddr @private jump refuse
+		oifname "eth0" update @sent { ip saddr } accept
+		jump refuse
+	}
+
+	chain to_devices {
+		iifname "eth0" ct state established,related update @received { ip daddr } accept
+		jump refuse
+	}
+
+	chain refuse {
+		update @refused { ip saddr }
+		limit rate 6/minute log prefix "smart-wifi refused: " level info
+		drop
+	}
+
+	# Devices that bring their own DNS server get Pi-hole anyway, so every lookup is seen and filtered
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "wlan0" meta l4proto { tcp, udp } th dport 53 redirect
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		iifname "wlan0" oifname "eth0" masquerade
+	}
+}

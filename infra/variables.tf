@@ -33,3 +33,18 @@ variable "dns" {
   description = "The DNS server for containers (Pi-hole)"
   type        = string
 }
+
+variable "smart_wifi_address" {
+  description = "The Pi's address on the smart-device Wi-Fi, a /24 apart from the home network"
+  type        = string
+}
+
+variable "smart_wifi_ssid" {
+  description = "The smart-device Wi-Fi's name"
+  type        = string
+}
+
+variable "wifi_country" {
+  description = "Two-letter country code for the Pi's Wi-Fi"
+  type        = string
+}

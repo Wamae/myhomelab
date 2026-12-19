@@ -14,3 +14,8 @@ home_network = "192.168.X.0/24"
 photos_address = "192.168.X.X/24"
 gateway        = "192.168.X.X"
 dns            = "192.168.X.X"
+
+# The smart-device Wi-Fi from the Pi: its own /24 (not the home network), its name, the country
+smart_wifi_address = "192.168.X.1/24"
+smart_wifi_ssid    = "<network name>"
+wifi_country       = "<two-letter code>"

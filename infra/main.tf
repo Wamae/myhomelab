@@ -1,5 +1,5 @@
 # The homelab, deployed with OpenTofu. Run it through the pipeline: `just deploy`.
-# Managed so far: the security scanner, the backup drive and the photo app; other services move in one at a time.
+# Managed so far: the security scanner, the backup drive, the photo app and the smart-device Wi-Fi; other services move in one at a time.
 #
 # No providers are downloaded: everything uses OpenTofu's built-in terraform_data over SSH.
 # Trade-off: OpenTofu redeploys when a file in this repo changes, but doesn't notice edits made
@@ -33,4 +33,12 @@ module "photos" {
   photos_address = var.photos_address
   gateway        = var.gateway
   dns            = var.dns
+}
+
+module "smart_wifi" {
+  source  = "./smart-wifi"
+  pi      = var.pi
+  address = var.smart_wifi_address
+  ssid    = var.smart_wifi_ssid
+  country = var.wifi_country
 }

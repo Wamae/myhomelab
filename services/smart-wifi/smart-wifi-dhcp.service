@@ -1,0 +1,12 @@
+[Unit]
+Description=DHCP for the smart-device Wi-Fi (DNS stays with Pi-hole)
+After=NetworkManager.service smart-wifi-firewall.service
+Requires=smart-wifi-firewall.service
+
+[Service]
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/smart-wifi/dnsmasq.conf
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

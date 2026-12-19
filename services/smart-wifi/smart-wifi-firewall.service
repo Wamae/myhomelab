@@ -1,0 +1,14 @@
+[Unit]
+Description=Firewall for the smart-device Wi-Fi
+# Loaded before the network comes up, so it is never open without its rules
+Before=NetworkManager.service network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/smart-wifi/smart-wifi.nft
+ExecStop=/usr/sbin/nft delete table inet smart_wifi
+
+[Install]
+WantedBy=multi-user.target

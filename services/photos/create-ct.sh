@@ -14,11 +14,11 @@ chown 100000:100000 /tank/immich /tank/immich/data /tank/immich/cache /tank/medi
 if ! pct status $id > /dev/null 2>&1; then
   pct create $id local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst \
     --hostname photos --description "Immich photo app. Files: services/photos in the homelab repo" \
-    --cores 4 --memory 3584 --swap 1024 --rootfs local-zfs:20 \
+    --cores 4 --memory 4608 --swap 1024 --rootfs local-zfs:20 \
     --net0 "name=eth0,bridge=vmbr0,ip=$ip,gw=$gw" --nameserver "$dns" --searchdomain home.arpa \
     --features nesting=1,keyctl=1 --unprivileged 1 --onboot 1 --timezone Africa/Nairobi --ostype debian
 fi
-pct set $id --memory 3584 \
+pct set $id --memory 4608 \
   --mp0 /tank/immich,mp=/mnt/immich,backup=0 \
   --mp1 /tank/media/phone,mp=/mnt/phone,backup=0 \
   --mp2 /tank/media/gopro,mp=/mnt/media/gopro,ro=1,backup=0 \

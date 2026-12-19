@@ -26,7 +26,7 @@ services:
     depends_on:
       - redis
       - database
-    mem_limit: 1g
+    mem_limit: 2g   # thumbnails of big phone photos went past 1 GB
     restart: always
     healthcheck:
       disable: false

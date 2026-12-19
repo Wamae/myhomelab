@@ -80,6 +80,8 @@ scrape_configs:
     metrics_path: /probe
     params: { module: [http_2xx] }
     static_configs:
+      - targets: ["http://docuseal:3000/up"]
+        labels: { host: docuseal, container: docuseal }
       - targets: ["http://photos:2283/api/server/ping"]
         labels: { host: photos, container: immich_server }
       - targets: ["http://homepage:3000/"]

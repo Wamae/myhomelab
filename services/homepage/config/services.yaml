@@ -56,3 +56,10 @@
         href: "https://{{HOMEPAGE_VAR_PI_TAILSCALE}}:8446"
         description: Immich · photos and videos, search by what's in them (Tailscale)
         siteMonitor: "http://{{HOMEPAGE_VAR_PHOTOS_IP}}:2283/api/server/ping"
+
+- Documents:
+    - DocuSeal:
+        icon: docuseal.png
+        href: "https://{{HOMEPAGE_VAR_PI_TAILSCALE}}:8447"
+        description: Sign PDFs and send them for signing (Tailscale)
+        siteMonitor: "http://{{HOMEPAGE_VAR_DOCUSEAL_IP}}:3000/up"

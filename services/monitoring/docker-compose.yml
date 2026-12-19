@@ -1,6 +1,7 @@
 # Monitoring stack — runs in LXC 101 "monitoring" on node-02, deployed to /opt/monitoring.
 # Real addresses and secrets come from .env (never committed); see .env.example.
 x-lab-hosts: &lab-hosts
+  - "docuseal:${DOCUSEAL_IP}"
   - "photos:${PHOTOS_IP}"
   - "node-01:${NODE01_IP}"
   - "node-02:${NODE02_IP}"

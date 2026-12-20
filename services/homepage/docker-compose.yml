@@ -2,7 +2,7 @@
 # Real values (IPs, API token) come from .env, which is never committed; see .env.example.
 services:
   homepage:
-    image: ghcr.io/gethomepage/homepage:v2.8.0
+    image: ghcr.io/gethomepage/homepage:v2.10.0
     container_name: homepage
     restart: unless-stopped
     ports:

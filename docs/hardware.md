@@ -11,7 +11,7 @@ Two near-identical HP desktop minis with the same CPU, memory and disk size.
 | 🧩 Model | Any small PC | node-01: HP ProDesk 600 G3 DM · node-02: HP EliteDesk 800 G3 DM 35W | Read from the BIOS, 2026-12-17 |
 | 🧠 CPU | 4 cores | Intel Core i5-6500T, 4 cores, up to 3.1 GHz | 35 W class, 6th gen |
 | 🎛️ RAM | 8 GB | 8 GB (7.6 GiB usable) | Tight. Supports up to 32 GB DDR4 SODIMM |
-| 💽 Disk | 1 | One 500 GB 2.5" HDD (spinning), LVM: 96 GB root, 8 GB swap, ~338 GB ZFS pool `tank` | Proxmox VE 9.2 on kernel 7.0 |
+| 💽 Disk | 1 | One 500 GB 2.5" HDD (spinning), LVM: 96 GB root, 8 GB swap, ~338 GB ZFS pool `tank` | Proxmox VE 9.3 on kernel 7.0 |
 | 🎮 GPU | _none needed_ | Intel HD Graphics 530 (integrated) | No discrete GPU, CPU-only rendering |
 | 🔌 NIC | Wired gigabit | Onboard Intel (e1000e driver), gigabit capable | Links at only 100 Mb/s: needs a cable or port swap on site |
 | ⚡ Power draw | | Not measured | |

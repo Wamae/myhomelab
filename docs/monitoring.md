@@ -21,7 +21,7 @@ slow".
 | --- | --- |
 | 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:8443` (Tailscale) · `http://192.168.X.X:3000` (home); user `admin`, password in the password manager |
 | 🖥️ Node | `node-02`, LXC `101` (`monitoring`, shared with Prometheus) |
-| 📦 Deployment | Docker Compose, image `grafana/grafana:13.3.2` (pinned), [`services/monitoring/`](https://github.com/Wamae/myhomelab/tree/main/services/monitoring) |
+| 📦 Deployment | Docker Compose, image `grafana/grafana:13.3.3` (pinned), [`services/monitoring/`](https://github.com/Wamae/myhomelab/tree/main/services/monitoring) |
 | 🔌 Data sources | Prometheus (provisioned, uid `prometheus`) |
 | 📊 Key dashboards | *Node Exporter Full* (grafana.com 1860) and *Proxmox via Prometheus* (10347), folder **Homelab** |
 | 🙊 Telemetry | Off: usage reporting, update checks, news feed and feedback links disabled |
@@ -40,7 +40,7 @@ Grafana gets the credit; Prometheus does the work.
 
 - 🎯 Scrapes node exporters across all three nodes
 - ⏰ Time-series storage backing every Grafana panel
-- 🚨 34 alert rules, from power loss to failing disks
+- 🚨 38 alert rules, from power loss to failing disks
 - 📬 Alertmanager routing so I hear about it *before* the family does 😅
 
 | Detail | Value |
@@ -52,7 +52,7 @@ Grafana gets the credit; Prometheus does the work.
 | 🔐 Proxmox access | Read-only token `prometheus@pve!exporter` (role `PVEAuditor`), secret only in the container's `.env` |
 | ⏳ Retention | 30 days or 8 GB, whichever comes first; scrape every 30 s |
 | 📬 Alert routing | Alertmanager `v0.35.1` → Telegram bot, plus the remediator for self-healing alerts |
-| 🔭 Probes | blackbox_exporter `v0.29.1`: SSH on every device, Pi-hole DNS, web endpoints, and the internet (a TCP connect to Telegram's API, which alerts already use) |
+| 🔭 Probes | blackbox_exporter `v0.30.0`: SSH on every device, Pi-hole DNS, web endpoints, and the internet (a TCP connect to Telegram's API, which alerts already use) |
 
 ## 🚨 Alerting and self-healing
 

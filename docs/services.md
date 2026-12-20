@@ -21,7 +21,7 @@ widgets, and no more "what port was that on again?" 🤔
 | --- | --- |
 | 🌐 URL | `https://homelab-pi.<tailnet>.ts.net` (Tailscale, Let's Encrypt) · `http://192.168.X.X:3000` (home) |
 | 🖥️ Node | `node-02`, LXC `100` (`homepage`, unprivileged Debian 13, 1 vCPU, 512 MB, 8 GB on `local-zfs`) |
-| 📦 Deployment | Docker Compose in the LXC, image `ghcr.io/gethomepage/homepage:v2.8.0` (pinned), `/opt/homepage` |
+| 📦 Deployment | Docker Compose in the LXC, image `ghcr.io/gethomepage/homepage:v2.10.0` (pinned), `/opt/homepage` |
 | 💾 Persistent data | None beyond config; config lives in this repo at [`services/homepage/`](https://github.com/Wamae/myhomelab/tree/main/services/homepage) |
 | 🔐 Secrets | Real IPs and the Proxmox token are in `/opt/homepage/.env` only (template: `.env.example`) |
 
@@ -101,7 +101,7 @@ Each news section has the newest 5 headlines from the last 13 hours. Duplicates 
 | --- | --- |
 | 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:5678` (Tailscale) · `http://192.168.X.X:5678` (home); owner account in the password manager |
 | 🖥️ Node | `node-02`, LXC `102` (`n8n`: unprivileged Debian 13, 2 vCPU, 1 GB, 10 GB on `local-zfs`), replicated to `node-01` |
-| 📦 Deployment | Docker Compose, `n8nio/n8n:2.49.9` (pinned), [`services/n8n/`](https://github.com/Wamae/myhomelab/tree/main/services/n8n) |
+| 📦 Deployment | Docker Compose, `n8nio/n8n:2.50.16` (pinned), [`services/n8n/`](https://github.com/Wamae/myhomelab/tree/main/services/n8n) |
 | 🧾 Workflow | [`services/n8n/workflows/news-digest.json`](https://github.com/Wamae/myhomelab/blob/main/services/n8n/workflows/news-digest.json); the Telegram chat ID and the MaishaOS address (`__MAISHAOS_URL__`) are filled in on deploy |
 | 🔐 Secrets | Telegram bot token, football-data.org key and the MaishaOS agenda token (credential `MaishaOS agenda`, a Bearer header) are n8n credentials, encrypted with `N8N_ENCRYPTION_KEY` (only in the container's `.env`) |
 | 🙊 Telemetry | Off: diagnostics, version checks, templates and personalisation disabled |

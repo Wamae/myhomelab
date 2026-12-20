@@ -8,9 +8,9 @@ Two HP mini PCs and a Raspberry Pi that run my dashboards, alerts, news digest a
 survive a PC dying, and message me on Telegram when something breaks.
 
 ![Nodes](https://img.shields.io/badge/nodes-3-5aa7ff?style=flat-square)
-![Proxmox](https://img.shields.io/badge/Proxmox%20VE-9.2-e57000?style=flat-square)
+![Proxmox](https://img.shields.io/badge/Proxmox%20VE-9.3-e57000?style=flat-square)
 ![Failover](https://img.shields.io/badge/failover-under%203%20min-4cc38a?style=flat-square)
-![Alerts](https://img.shields.io/badge/alerts-34%20%E2%86%92%20Telegram-ee6f9b?style=flat-square)
+![Alerts](https://img.shields.io/badge/alerts-38%20%E2%86%92%20Telegram-ee6f9b?style=flat-square)
 ![Open ports](https://img.shields.io/badge/open%20ports-0-4cc38a?style=flat-square)
 
 <img src="docs/images/overview.svg" alt="Overview: phone and laptop reach the Raspberry Pi over Tailscale; node-02 runs the services, node-01 holds copies and takes over; alerts go to Telegram" width="100%">
@@ -25,7 +25,7 @@ survive a PC dying, and message me on Telegram when something breaks.
 <tr>
 <td width="33%" align="center">🛡️<br><b>Survive a dead PC</b><br>Services restart on the other one in under 3 minutes<br><a href="docs/high-availability.md">How</a></td>
 <td width="33%" align="center">🔧<br><b>Heal itself</b><br>A stopped service is detected and restarted in about 2 minutes<br><a href="docs/monitoring.md">How</a></td>
-<td width="33%" align="center">📣<br><b>Tell me what's wrong</b><br>34 alerts to Telegram, from power cuts to failing disks<br><a href="docs/monitoring.md">List</a></td>
+<td width="33%" align="center">📣<br><b>Tell me what's wrong</b><br>38 alerts to Telegram, from power cuts to failing disks<br><a href="docs/monitoring.md">List</a></td>
 </tr>
 <tr>
 <td width="33%" align="center">🔐<br><b>Be reached from anywhere</b><br>Over Tailscale with HTTPS, and no open ports<br><a href="docs/remote-access.md">How</a></td>

@@ -41,7 +41,7 @@ services:
 
   # Probes: SSH reachability, Pi-hole DNS answers, container web endpoints.
   blackbox:
-    image: prom/blackbox-exporter:v0.29.1
+    image: prom/blackbox-exporter:v0.30.0
     container_name: blackbox
     restart: unless-stopped
     command: ["--config.file=/etc/blackbox/blackbox.yml"]

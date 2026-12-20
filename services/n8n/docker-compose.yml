@@ -2,7 +2,7 @@
 # deployed to /opt/n8n. Secrets come from .env (never committed); see .env.example.
 services:
   n8n:
-    image: n8nio/n8n:2.49.9
+    image: n8nio/n8n:2.50.16
     container_name: n8n
     restart: unless-stopped
     ports:

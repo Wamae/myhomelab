@@ -49,7 +49,7 @@ backup_containers() {
 # New and changed media from the house copy to the drive. Nothing is ever deleted on the drive.
 sync_media() {
   rsync -a --exclude=.zfs "$MEDIA_HOME/" "$MEDIA_DRIVE/"
-  zfs snapshot -r "$POOL/media@sync-$(date +%F-%H%M)"
+  zfs snapshot -r "$POOL/media@sync-$(date +%F-%H%M%S)"
 }
 
 attach() {
@@ -85,9 +85,13 @@ eject() {
   while pgrep -x vzdump > /dev/null || pgrep -f "rsync -a --exclude=.zfs $MEDIA_HOME/" > /dev/null; do sleep 10; done
   exec 9> "$LOCK"; flock 9
   pvesm set backup-drive --disable 1
-  for node in $(pvesh get /nodes --output-format json | python3 -c 'import json,sys; print(" ".join(n["node"] for n in json.load(sys.stdin) if n["status"] == "online"))'); do
-    ssh -o BatchMode=yes "$node" "umount -l /mnt/pve/backup-drive 2> /dev/null || true"
-  done
+  # Each online node by name and address; SSH the way Proxmox does, with the cluster's own host keys
+  pvesh get /cluster/status --output-format json \
+    | python3 -c 'import json,sys; [print(n["name"], n["ip"]) for n in json.load(sys.stdin) if n["type"] == "node" and n.get("online")]' \
+    | while read -r node ip; do
+        ssh -n -o BatchMode=yes -o HostKeyAlias="$node" -o UserKnownHostsFile="/etc/pve/nodes/$node/ssh_known_hosts" \
+          "root@$ip" "umount -l /mnt/pve/backup-drive 2> /dev/null || true"
+      done
   systemctl is-active -q smbd && smbcontrol smbd close-share TimeMachine 2> /dev/null || true
   sync
   zpool export "$POOL"

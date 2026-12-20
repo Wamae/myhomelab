@@ -1,6 +1,6 @@
 # Summary
 
-* [Homelab / Micro datacenter documentation](README.md)
+* [Homelab documentation](README.md)
 
 ## Use it
 

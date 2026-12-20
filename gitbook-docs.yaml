@@ -4,7 +4,7 @@ site:
   structure:
     - type: space
       key: space-homelab
-      title: Homelab / Micro datacenter
+      title: Homelab
       path: homelab
       default: true
       content:

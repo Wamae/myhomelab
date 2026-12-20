@@ -1,0 +1,7 @@
+{
+  "name": "n8n-workflow-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "luxon": "3.5.0" }
+}

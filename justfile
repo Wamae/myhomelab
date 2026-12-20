@@ -13,6 +13,11 @@ check:
     {{tofu}} validate
     shellcheck scripts/lab-secrets services/security-scan/lab-scan-agent services/security-scan/*.sh services/backup/*.sh services/photos/*.sh services/smart-wifi/*.sh services/docuseal/*.sh
     cd services/security-scan && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q test_lab_scan
+    just test-n8n
+
+# Unit tests for the n8n digest code (needs node; installs luxon on first run)
+test-n8n:
+    cd services/n8n/tests && npm ci --silent --no-audit --no-fund && node --test
 
 # Show what a deploy would change
 plan: check

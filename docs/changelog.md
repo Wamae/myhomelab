@@ -4,6 +4,7 @@
 
 | Date | Change |
 | --- | --- |
+| 2026-12-20 | **News digest:** a MaishaOS section at the top: today's tasks and habits at 07:00; what was done and tomorrow's plan at 19:00. If MaishaOS is down the digest still goes out. The repo workflow now also matches the live one (learning topics, PMP study topic), with a unit test for the digest code. See [Services](services.md). |
 | 2026-12-19 | **DocuSeal:** sign PDFs and prepare them for signing, on node-02 (CT 109) with failover, on Tailscale port 8447 and on Homepage. Private: only devices on Tailscale or at home. See [Services](services.md). |
 | 2026-12-19 | **Smart-device Wi-Fi:** the Pi broadcasts a separate network for smart devices, starting with the washing machine. Internet only, every lookup through Pi-hole, and Telegram alerts when a device joins or tries to reach the house. See [Smart-device Wi-Fi](smart-wifi.md). |
 | 2026-12-19 | **Photo app memory:** the Immich server gets 2 GB (was 1 GB), after thumbnails of big phone photos went past the limit. |

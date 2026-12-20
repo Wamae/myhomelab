@@ -77,8 +77,8 @@ comment, and the database before the change is saved on the Pi as `gravity.db.cl
 One job only: twice a day, collect the headlines I care about and send them to Telegram. 📬
 
 ```
-⏰ 07:00 / 19:00 ─► Collect news (RSS) ─► Football scores ─► Build digest ─► Telegram bot
-   ▶ Run now ──────┘                   (football-data.org)
+⏰ 07:00 / 19:00 ─► Collect news (RSS) ─► Football scores ─► MaishaOS today ─► MaishaOS tomorrow ─► Build digest ─► Telegram bot
+   ▶ Run now ──────┘                   (football-data.org)    (agenda API, both calls optional)
 ```
 
 | Section | Sources |
@@ -86,11 +86,15 @@ One job only: twice a day, collect the headlines I care about and send them to T
 | 💰 Finance — Global | BBC Business, CNBC |
 | 🇰🇪 Finance — Kenya | Business Daily, Google News (economy, NSE, shilling, CBK, Treasury) |
 | 🤖 AI | TechCrunch AI, The Verge AI |
+| 📅 MaishaOS | Top of the digest. 07:00: **Today** (overdue, due and planned tasks, habits). 19:00: **Done today** (tasks and habits done), then **Tomorrow** (due, planned, still overdue, habits scheduled). If MaishaOS does not answer, the digest says so and carries on |
 | ⚽ Scores | Premier League and Champions League results, live games and fixtures (football-data.org, free key) |
 | ⚽ Premier League · UEFA · 🇰🇪 Kenyan Premier League | Google News (the free score API does not cover the KPL) |
 | 🏎️ Formula 1 | formula1.com, BBC F1 |
+| 🏗️ Distributed system design (learning) | ByteByteGo, Martin Fowler, InfoQ architecture, Netflix Tech Blog, AWS Architecture Blog. Looks back 7 days, 3 items, and never repeats an item already sent |
+| 🎓 Football coaching (learning) | Coaches' Voice, Spielverlagerung, Google News. Same rules as the other learning topic |
+| 📘 PMP study topic | One task from the PMP exam outline per digest, with a note and what to review; advances every 12 hours |
 
-Each section has the newest 5 headlines from the last 13 hours. Duplicates removed,
+Each news section has the newest 5 headlines from the last 13 hours. Duplicates removed,
 **headlines and links only** (no AI summaries: n8n never calls an outside AI service).
 
 | Detail | Value |
@@ -98,8 +102,8 @@ Each section has the newest 5 headlines from the last 13 hours. Duplicates remov
 | 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:5678` (Tailscale) · `http://192.168.X.X:5678` (home); owner account in the password manager |
 | 🖥️ Node | `node-02`, LXC `102` (`n8n`: unprivileged Debian 13, 2 vCPU, 1 GB, 10 GB on `local-zfs`), replicated to `node-01` |
 | 📦 Deployment | Docker Compose, `n8nio/n8n:2.49.9` (pinned), [`services/n8n/`](https://github.com/Wamae/myhomelab/tree/main/services/n8n) |
-| 🧾 Workflow | [`services/n8n/workflows/news-digest.json`](https://github.com/Wamae/myhomelab/blob/main/services/n8n/workflows/news-digest.json); the Telegram chat ID is filled in on deploy |
-| 🔐 Secrets | Telegram bot token and football-data.org key are n8n credentials, encrypted with `N8N_ENCRYPTION_KEY` (only in the container's `.env`) |
+| 🧾 Workflow | [`services/n8n/workflows/news-digest.json`](https://github.com/Wamae/myhomelab/blob/main/services/n8n/workflows/news-digest.json); the Telegram chat ID and the MaishaOS address (`__MAISHAOS_URL__`) are filled in on deploy |
+| 🔐 Secrets | Telegram bot token, football-data.org key and the MaishaOS agenda token (credential `MaishaOS agenda`, a Bearer header) are n8n credentials, encrypted with `N8N_ENCRYPTION_KEY` (only in the container's `.env`) |
 | 🙊 Telemetry | Off: diagnostics, version checks, templates and personalisation disabled |
 | 🩺 Monitoring | Health probe on `/healthz`; a failing n8n container is restarted by the remediator |
 

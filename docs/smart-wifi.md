@@ -37,6 +37,7 @@ so it reaches about one or two rooms from the Pi. A USB Wi-Fi adapter with an an
 | 🏠 Home network, PCs, phones, laptops | ❌ Refused |
 | 🍓 The Pi (SSH, web pages, anything but DHCP and DNS) | ❌ Refused |
 | 🔐 Tailscale | ❌ Refused |
+| 📶 Other devices on the same Wi-Fi | ❌ Blocked by the Wi-Fi itself (AP isolation): a hacked plug can't reach the washing machine |
 | ↩️ Anything starting a connection *to* a device | ❌ Refused, from the house and from the internet |
 
 Refused attempts are counted per device and logged on the Pi (`journalctl -k | grep smart-wifi`).

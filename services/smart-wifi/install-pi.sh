@@ -48,10 +48,11 @@ raspi-config nonint do_wifi_country "$country"
 nmcli radio wifi on
 
 # The network itself. WPA2 with AES, which every smart device supports; 2.4 GHz, which most only have.
+# AP isolation: devices on it can't reach each other, only the Pi (and through it, the internet).
 nmcli connection delete smart-wifi > /dev/null 2>&1 || true
 nmcli connection add type wifi ifname wlan0 con-name smart-wifi autoconnect yes ssid "$ssid" \
   802-11-wireless.mode ap 802-11-wireless.band bg 802-11-wireless.channel "$channel" \
-  802-11-wireless.powersave 2 \
+  802-11-wireless.powersave 2 802-11-wireless.ap-isolation 1 \
   wifi-sec.key-mgmt wpa-psk wifi-sec.proto rsn wifi-sec.pairwise ccmp wifi-sec.group ccmp \
   wifi-sec.pmf disable wifi-sec.psk "$psk" \
   ipv4.method manual ipv4.addresses "$address" ipv6.method disabled > /dev/null

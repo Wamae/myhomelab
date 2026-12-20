@@ -9,7 +9,7 @@ In rough order:
 - [ ] 🔋 A UPS for the PCs, the Pi and the router
 - [ ] 🔐 2FA on Proxmox, and a firewall around each container
 - [ ] 🚫 A second DNS server, so Pi-hole isn't a single point of failure
-- [ ] 🏎️ Gigabit for both PCs: they link at 100 Mb/s. Try a known-good Cat5e/Cat6 cable, then another port
+- [ ] 🏎️ Gigabit for both PCs: they link at 100 Mb/s because the TP-Link access point they plug into has 100 Mb/s ports. A gigabit switch, or free gigabit ports on the ZTE
 - [ ] 🗄️ A media share
 - [ ] 📱 Phone photo backup through the Immich app (measure the phone's media first: the Media folder holds 280 GB)
 - [ ] 🧠 Pause the photo app's machine learning while node-01 runs node-02's services after a failover

@@ -20,6 +20,8 @@ graph LR
 
 | Device | Hostname | IP | Role |
 | --- | --- | --- | --- |
+| 🛜 ISP router | ZTE | `192.168.X.X` | Gateway to the internet, DHCP for the house; see [Hardware → Network](hardware.md#-network) |
+| 📶 Access point | TP-Link TL-WR840N | `192.168.X.X` | Connects both PCs to the home network (100 Mb/s ports) |
 | 🖥️ PC 1 | `node-01.home.arpa` | `192.168.X.X` | Standby: replicas of every container, takes over if node-02 fails |
 | 🖥️ PC 2 | `node-02.home.arpa` | `192.168.X.X` | Runs the services |
 | 🍓 Pi | `node-03` (OS hostname still `raspberrypi`) | `192.168.X.X` | Quorum vote, Pi-hole DNS, Tailscale, `lab-power`, the [smart-device Wi-Fi](smart-wifi.md) (its own `192.168.X.X/24`); always on |

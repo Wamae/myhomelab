@@ -13,7 +13,7 @@ Two near-identical HP desktop minis with the same CPU, memory and disk size.
 | 🎛️ RAM | 8 GB | 8 GB (7.6 GiB usable) | Tight. Supports up to 32 GB DDR4 SODIMM |
 | 💽 Disk | 1 | One 500 GB 2.5" HDD (spinning), LVM: 96 GB root, 8 GB swap, ~338 GB ZFS pool `tank` | Proxmox VE 9.3 on kernel 7.0 |
 | 🎮 GPU | _none needed_ | Intel HD Graphics 530 (integrated) | No discrete GPU, CPU-only rendering |
-| 🔌 NIC | Wired gigabit | Onboard Intel (e1000e driver), gigabit capable | Links at only 100 Mb/s: needs a cable or port swap on site |
+| 🔌 NIC | Wired gigabit | Onboard Intel (e1000e driver), gigabit capable | Links at only 100 Mb/s, because the TP-Link it plugs into has 100 Mb/s ports ([network](#-network)) |
 | ⚡ Power draw | | Not measured | |
 | 🖧 BIOS / IPMI | Wake-on-LAN | Wake-on-LAN (magic packet) enabled in the OS | Wakes from full power-off in 35–50 s. Intel AMT/vPro deliberately not used |
 
@@ -43,3 +43,21 @@ Two near-identical HP desktop minis with the same CPU, memory and disk size.
 
 > 💡 The quorum node's only job is to **be reachable**. Give it wired ethernet, a
 > good PSU, and boring hardware. Boring is a feature. 😴
+
+## 🌐 Network
+
+Two boxes, both on the same home network (`192.168.X.X/24`):
+
+```
+🌍 Internet ── ZTE (ISP router) ─┬─ 🍓 Pi (1 Gb/s)
+                                 └─ TP-Link TL-WR840N (access point) ─┬─ 🖥️ node-01 (100 Mb/s)
+                                                                      └─ 🖥️ node-02 (100 Mb/s)
+```
+
+| Device | Role | Notes |
+| --- | --- | --- |
+| 🛜 ZTE router (from the ISP) | Gateway to the internet, DHCP for the house (a range no server uses) | Behind the ISP's CGNAT. No port forwards. Hands out Pi-hole as the DNS server |
+| 📶 TP-Link TL-WR840N | Access point mode: connects the two PCs to the ZTE's network | Fixed address `192.168.X.X`, web page on port 80 from the home network. Its Ethernet ports are **100 Mb/s**, which caps both PCs, replication and backups at about 11 MB/s |
+
+> 💡 The PCs' own network cards do gigabit. A small gigabit switch in place of the TP-Link (or free gigabit ports on
+> the ZTE) would make them ten times faster. See the [roadmap](roadmap.md).

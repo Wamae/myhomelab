@@ -31,6 +31,8 @@ Two near-identical HP desktop minis with the same CPU, memory and disk size.
 
 ## 🍓 Raspberry Pi
 
+<img src="images/pi.jpg" alt="The Raspberry Pi 5 in its case, seen from above: the fan under a clear cover, the Ethernet cable on the left, the power cable at the top" width="100%">
+
 | Spec | Requirement | Mine | Notes |
 | --- | --- | --- | --- |
 | 🍓 Model | Pi 4 or newer | Raspberry Pi 5 Model B, Rev 1.0 | |
@@ -40,7 +42,7 @@ Two near-identical HP desktop minis with the same CPU, memory and disk size.
 | 🔌 Power health | No undervoltage | 5.16 V, no throttling recorded | Checked with `vcgencmd` |
 | 💿 OS | Current Debian | Debian GNU/Linux 13 (trixie), kernel 6.18 (rpt-rpi-2712) | |
 | 🔌 PSU | Official 27 W | Not checked | Undervoltage = mystery reboots ⚡ |
-| ❄️ Cooling | Active or good passive | Not checked | |
+| ❄️ Cooling | Active or good passive | A fan in the case (photo above) | |
 | 🖧 Network | Wired only | Wired gigabit (eth0) | Wired only for quorum 🔗 |
 
 > 💡 The quorum node's only job is to **be reachable**. Give it wired ethernet, a

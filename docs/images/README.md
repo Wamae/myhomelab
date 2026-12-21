@@ -1,6 +1,6 @@
 # 🖼️ Images
 
-A photo of the hardware and animated screenshots (GIFs that scroll through each page) used in the root [`README.md`](../../README.md) and the docs pages. `overview.svg` is the drawn overview. Keep them **landscape** (about 5:2,
+Photos of the hardware and animated screenshots (GIFs that scroll through each page) used in the root [`README.md`](../../README.md) and the docs pages. `overview.svg` is the drawn overview. Keep them **landscape** (about 5:2,
 for example 1000 px wide) and under about 500 KB so the README stays fast on mobile. 📐
 
 | File | Used by | Status |
@@ -13,6 +13,7 @@ for example 1000 px wide) and under about 500 KB so the README stays fast on mob
 | `opentofu.png` | OpenTofu | ⬜ Not built yet |
 | `topology.png` | Architecture section | ⬜ Placeholder |
 | `homelab.jpg` | Photo of the hardware, top of the README and Hardware (the original, 2467 × 1484; no location in it, no labels or serial numbers visible) | ✅ 2026-12-21 |
+| `pi.jpg` | Photo of the Raspberry Pi, Hardware → Raspberry Pi (the original, 2212 × 1659; no location in it, no labels or serial numbers visible) | ✅ 2026-12-21 |
 
 > [!IMPORTANT]
 > Review every screenshot before committing it: no public IP, WireGuard

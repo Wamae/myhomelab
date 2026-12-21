@@ -39,8 +39,11 @@ certificate**, renewed automatically, reachable **only from devices on the tailn
 | `…:8006` · `…:8007` | 🖥️ Proxmox `node-01` · `node-02` (no certificate warning any more) |
 
 > ℹ️ Certificate names are published in Let's Encrypt's public Certificate Transparency logs, so the tailnet
-> name and `homelab-pi` are public. Addresses, services and traffic are not. At home the plain
-> `http://192.168.X.X…` addresses keep working.
+> name and `homelab-pi` are public. Addresses, services and traffic are not.
+
+> 🔒 **Use these addresses at home too.** The plain `http://` ones still answer on the home network for now, but
+> they send passwords unencrypted, and a guest's infected phone or laptop on the Wi-Fi could read them. They are
+> being closed ([roadmap](roadmap.md)).
 
 <details>
 <summary>➕ Adding a device · 🧰 changing what is served</summary>

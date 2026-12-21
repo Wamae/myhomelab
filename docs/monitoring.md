@@ -19,7 +19,7 @@ slow".
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:8443` (Tailscale) · `http://192.168.X.X:3000` (home); user `admin`, password in the password manager |
+| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:8443` (Tailscale, at home too); user `admin`, password in the password manager |
 | 🖥️ Node | `node-02`, LXC `101` (`monitoring`, shared with Prometheus) |
 | 📦 Deployment | Docker Compose, image `grafana/grafana:13.3.3` (pinned), [`services/monitoring/`](https://github.com/Wamae/myhomelab/tree/main/services/monitoring) |
 | 🔌 Data sources | Prometheus (provisioned, uid `prometheus`) |
@@ -45,7 +45,7 @@ Grafana gets the credit; Prometheus does the work.
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | `http://192.168.X.X:9090` |
+| 🌐 URL | No HTTPS address yet: browse its metrics in Grafana (**Explore**). Its own pages get one with the home-network HTTPS work on the [roadmap](roadmap.md) |
 | 🖥️ Node | `node-02`, LXC `101` (`monitoring`: unprivileged Debian 13, 2 vCPU, 1.5 GB, 20 GB on `local-zfs`) |
 | 📦 Deployment | Docker Compose, `prom/prometheus:v3.16.0` + `prompve/prometheus-pve-exporter:3.12.0` |
 | 🎯 Scrape targets | `node_exporter` (Debian package) on `node-01`, `node-02`, `node-03`; Proxmox API via pve-exporter |

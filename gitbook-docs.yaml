@@ -1,6 +1,6 @@
 $schema: https://api.gitbook.com/gitbook-docs.yaml
 site:
-  title: Wamae Docs
+  title: Homelab docs
   structure:
     - type: space
       key: space-homelab

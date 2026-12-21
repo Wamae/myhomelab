@@ -4,8 +4,9 @@
 
 | Date | Change |
 | --- | --- |
+| 2026-12-21 | **Docs on GitBook**, public at [my-homelab.gitbook.io](https://my-homelab.gitbook.io/wamae-docs/). Every service is now listed with its HTTPS address only, at home too; the plain home addresses are being closed ([roadmap](roadmap.md)). The hardware page now covers the ISP router and the TP-Link access point, with a photo of the lab. |
 | 2026-12-20 | **Security updates:** every PC, the Pi and every container fully updated (Proxmox 9.3, new kernels, rebooted one at a time with failover); Pi-hole, n8n, Homepage, Grafana and the blackbox exporter on newer versions. Serious issues with a fix went from 1,362 to 362, none of them exploited; what is left is inside images that have no newer release yet. The smart-device Wi-Fi now also stops devices on it from reaching each other, and `lab-backup eject` works. |
-| 2026-12-20 | **News digest:** a MaishaOS section at the top: today's tasks and habits at 07:00; what was done and tomorrow's plan at 19:00. If MaishaOS is down the digest still goes out. The repo workflow now also matches the live one (learning topics, PMP study topic), with a unit test for the digest code. See [Services](services.md). |
+| 2026-12-20 | **News digest:** personal sections at the top; if one fails, the digest still goes out. The repo workflow now also matches the live one, with a unit test for the digest code. See [Services](services.md). |
 | 2026-12-19 | **DocuSeal:** sign PDFs and prepare them for signing, on node-02 (CT 109) with failover, on Tailscale port 8447 and on Homepage. Private: only devices on Tailscale or at home. See [Services](services.md). |
 | 2026-12-19 | **Smart-device Wi-Fi:** the Pi broadcasts a separate network for smart devices, starting with the washing machine. Internet only, every lookup through Pi-hole, and Telegram alerts when a device joins or tries to reach the house. See [Smart-device Wi-Fi](smart-wifi.md). |
 | 2026-12-19 | **Photo app memory:** the Immich server gets 2 GB (was 1 GB), after thumbnails of big phone photos went past the limit. |

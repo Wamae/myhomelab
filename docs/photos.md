@@ -18,8 +18,7 @@ graph LR
 
 | From | Address |
 | --- | --- |
-| 🌍 Anywhere, with Tailscale on | `https://homelab-pi.<tailnet>.ts.net:8446` |
-| 🏠 Home network | `http://192.168.X.X:2283` |
+| 🌍 Anywhere, home included, with Tailscale on | `https://homelab-pi.<tailnet>.ts.net:8446` |
 | 🏡 Homepage | The **Photos** tile, in the Media group. It opens the Tailscale address, so it works at home and away |
 
 The login is in the password manager (one owner account, no sign-ups).
@@ -40,9 +39,9 @@ through one file at a time so node-01 stays responsive.
 Once, in the Immich app on the phone:
 
 1. Install **Immich** from the Play Store and log in with the Tailscale address above (Tailscale on).
-2. **Faster at home:** profile picture (top right) → **Settings** → **Networking** → turn on
-   **Automatic URL switching**, add the home Wi-Fi's name and the home address. At home the app then uploads
-   straight to node-01 instead of through the Pi.
+2. **At home too:** keep Tailscale on, and leave **Automatic URL switching** off (profile picture → **Settings**
+   → **Networking**). The app then always uses the HTTPS address, so your login never crosses the Wi-Fi
+   unencrypted. In practice it isn't slower: node-01's 100 Mb/s link is the limit either way.
 3. **What to back up:** the cloud icon (top right) → **Select albums** → **Camera**, plus any other album you
    want (Screenshots, WhatsApp…). **All** works too.
 4. Check the total on the backup screen. **The Media share holds 280 GB** (an alert fires at 80%): if the

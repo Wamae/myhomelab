@@ -19,7 +19,7 @@ widgets, and no more "what port was that on again?" 🤔
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net` (Tailscale, Let's Encrypt) · `http://192.168.X.X:3000` (home) |
+| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net` (Tailscale with Let's Encrypt, at home too) |
 | 🖥️ Node | `node-02`, LXC `100` (`homepage`, unprivileged Debian 13, 1 vCPU, 512 MB, 8 GB on `local-zfs`) |
 | 📦 Deployment | Docker Compose in the LXC, image `ghcr.io/gethomepage/homepage:v2.10.0` (pinned), `/opt/homepage` |
 | 💾 Persistent data | None beyond config; config lives in this repo at [`services/homepage/`](https://github.com/Wamae/myhomelab/tree/main/services/homepage) |
@@ -54,7 +54,7 @@ installing a browser extension. 🧼
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:9443/admin/` (Tailscale) · `http://192.168.X.X/admin` (home) |
+| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:9443/admin/` (Tailscale, at home too) |
 | 🍓 Node | `node-03` (the Pi) |
 | 🔀 Upstream DNS | Cloudflare (`1.1.1.1`, `1.0.0.1`, IPv4 and IPv6) |
 | 🚦 Blocklists | 62 enabled blocklists, about 3.6 million unique domains |
@@ -77,8 +77,8 @@ comment, and the database before the change is saved on the Pi as `gravity.db.cl
 One job only: twice a day, collect the headlines I care about and send them to Telegram. 📬
 
 ```
-⏰ 07:00 / 19:00 ─► Collect news (RSS) ─► Football scores ─► MaishaOS today ─► MaishaOS tomorrow ─► Build digest ─► Telegram bot
-   ▶ Run now ──────┘                   (football-data.org)    (agenda API, both calls optional)
+⏰ 07:00 / 19:00 ─► Collect news (RSS) ─► Football scores ─► Build digest ─► Telegram bot
+   ▶ Run now ──────┘                   (football-data.org)
 ```
 
 | Section | Sources |
@@ -86,24 +86,21 @@ One job only: twice a day, collect the headlines I care about and send them to T
 | 💰 Finance — Global | BBC Business, CNBC |
 | 🇰🇪 Finance — Kenya | Business Daily, Google News (economy, NSE, shilling, CBK, Treasury) |
 | 🤖 AI | TechCrunch AI, The Verge AI |
-| 📅 MaishaOS | Top of the digest. 07:00: **Today** (overdue, due and planned tasks, habits). 19:00: **Done today** (tasks and habits done), then **Tomorrow** (due, planned, still overdue, habits scheduled). If MaishaOS does not answer, the digest says so and carries on |
 | ⚽ Scores | Premier League and Champions League results, live games and fixtures (football-data.org, free key) |
 | ⚽ Premier League · UEFA · 🇰🇪 Kenyan Premier League | Google News (the free score API does not cover the KPL) |
 | 🏎️ Formula 1 | formula1.com, BBC F1 |
-| 🏗️ Distributed system design (learning) | ByteByteGo, Martin Fowler, InfoQ architecture, Netflix Tech Blog, AWS Architecture Blog. Looks back 7 days, 3 items, and never repeats an item already sent |
-| 🎓 Football coaching (learning) | Coaches' Voice, Spielverlagerung, Google News. Same rules as the other learning topic |
-| 📘 PMP study topic | One task from the PMP exam outline per digest, with a note and what to review; advances every 12 hours |
+| 🌱 Personal | A few personal sections, set up privately. If one fails, the digest still goes out |
 
 Each news section has the newest 5 headlines from the last 13 hours. Duplicates removed,
 **headlines and links only** (no AI summaries: n8n never calls an outside AI service).
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:5678` (Tailscale) · `http://192.168.X.X:5678` (home); owner account in the password manager |
+| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:5678` (Tailscale, at home too); owner account in the password manager |
 | 🖥️ Node | `node-02`, LXC `102` (`n8n`: unprivileged Debian 13, 2 vCPU, 1 GB, 10 GB on `local-zfs`), replicated to `node-01` |
 | 📦 Deployment | Docker Compose, `n8nio/n8n:2.50.16` (pinned), [`services/n8n/`](https://github.com/Wamae/myhomelab/tree/main/services/n8n) |
-| 🧾 Workflow | [`services/n8n/workflows/news-digest.json`](https://github.com/Wamae/myhomelab/blob/main/services/n8n/workflows/news-digest.json); the Telegram chat ID and the MaishaOS address (`__MAISHAOS_URL__`) are filled in on deploy |
-| 🔐 Secrets | Telegram bot token, football-data.org key and the MaishaOS agenda token (credential `MaishaOS agenda`, a Bearer header) are n8n credentials, encrypted with `N8N_ENCRYPTION_KEY` (only in the container's `.env`) |
+| 🧾 Workflow | [`services/n8n/workflows/news-digest.json`](https://github.com/Wamae/myhomelab/blob/main/services/n8n/workflows/news-digest.json); the Telegram chat ID and other private values are filled in on deploy |
+| 🔐 Secrets | Telegram bot token, football-data.org key and the personal sections' tokens are n8n credentials, encrypted with `N8N_ENCRYPTION_KEY` (only in the container's `.env`) |
 | 🙊 Telemetry | Off: diagnostics, version checks, templates and personalisation disabled |
 | 🩺 Monitoring | Health probe on `/healthz`; a failing n8n container is restarted by the remediator |
 
@@ -120,7 +117,7 @@ How to use it, back up the phone and look after it: [Photos and videos](photos.m
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:8446` (Tailscale, also for the phone app) · `http://192.168.X.X:2283` (home) |
+| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:8446` (Tailscale, at home too, and for the phone app) |
 | 🖥️ Node | `node-01`, LXC `108` (`photos`: unprivileged Debian 13, 4 vCPU, 4.5 GB, 20 GB on `local-zfs`). Not HA: it stays with node-01's media |
 | 📦 Deployment | Docker Compose, Immich `v4.0.0` (pinned by digest), deployed with [OpenTofu](deploying.md) through `pct`, so the container has no SSH server. Files: [`services/photos/`](https://github.com/Wamae/myhomelab/tree/main/services/photos) |
 | 📂 Files | Phone uploads: `/tank/media/phone` (Media share, copied to the backup drive). GoPro and other photos: read-only library. Thumbnails and video copies: `/tank/immich` (rebuilt if lost, not on the drive) |
@@ -138,7 +135,7 @@ so only devices on Tailscale or at home can open it, and links are shared by han
 
 | Detail | Value |
 | --- | --- |
-| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:8447` (Tailscale) · `http://192.168.X.X:3000` (home) · the **DocuSeal** tile on Homepage |
+| 🌐 URL | `https://homelab-pi.<tailnet>.ts.net:8447` (Tailscale, at home too) · the **DocuSeal** tile on Homepage |
 | 👤 Login | Owner account in `secrets/docuseal-admin.enc` and the password manager. Name, email and password can be changed in its **Settings** |
 | 🖥️ Node | `node-02`, LXC `109` (`docuseal`: unprivileged Debian 13, 2 vCPU, 1 GB, 8 GB on `local-zfs`), replicated to `node-01` and HA like the services above |
 | 📦 Deployment | Docker Compose, DocuSeal `3.4.3` (pinned by digest), deployed with [OpenTofu](deploying.md) through `pct`. Files: [`services/docuseal/`](https://github.com/Wamae/myhomelab/tree/main/services/docuseal) |

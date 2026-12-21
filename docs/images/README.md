@@ -12,7 +12,7 @@ for example 1000 px wide) and under about 500 KB so the README stays fast on mob
 | `truenas.png` | TrueNAS | ⬜ Not built yet |
 | `opentofu.png` | OpenTofu | ⬜ Not built yet |
 | `topology.png` | Architecture section | ⬜ Placeholder |
-| `homelab.jpg` | Photo of the hardware, top of the README and Hardware (1600 px, metadata stripped, no labels or serial numbers visible) | ✅ 2026-12-21 |
+| `homelab.jpg` | Photo of the hardware, top of the README and Hardware (the original, 2467 × 1484; no location in it, no labels or serial numbers visible) | ✅ 2026-12-21 |
 
 > [!IMPORTANT]
 > Review every screenshot before committing it: no public IP, WireGuard

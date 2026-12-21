@@ -59,7 +59,6 @@ Code: [`services/security-scan/`](https://github.com/Wamae/myhomelab/tree/main/s
 The age key is the post-quantum kind. The `age1pq…` in [`.sops.yaml`](https://github.com/Wamae/myhomelab/blob/main/.sops.yaml)
 means each file's key is locked with ML-KEM-768, the post-quantum standard, combined with the classic X25519. An attacker
 would have to break both, so copying the files today and decrypting them with a quantum computer later doesn't work.
-The secrets themselves are encrypted with AES-256, which stays safe against quantum computers.
 
 Run these on the Mac, from the repo:
 

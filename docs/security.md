@@ -9,7 +9,7 @@ Nothing is reachable from the internet. These layers protect the lab from the in
 | 🌐 No open ports | The router forwards nothing; [remote access](remote-access.md) is Tailscale only |
 | 🔑 Key-only SSH | Every PC, the Pi and every container take SSH keys, not passwords |
 | 🧱 Proxmox firewall | Both PCs drop everything that isn't on the list below |
-| 🗝️ Central secrets | Encrypted copies in `secrets/`, made with SOPS and age |
+| 🗝️ Central secrets | Encrypted copies in `secrets/`, made with SOPS and a post-quantum age key |
 | 🔎 Daily security check | Looks for known vulnerabilities in everything that runs here, and reports to Telegram |
 
 ## 🧱 What may reach the PCs
@@ -55,6 +55,11 @@ Run it now with `just scan`. If it fails, Telegram says so, and the reason is in
 Code: [`services/security-scan/`](https://github.com/Wamae/myhomelab/tree/main/services/security-scan), deployed with [OpenTofu](deploying.md).
 
 ## 🗝️ Working with secrets
+
+The age key is the post-quantum kind. The `age1pq…` in [`.sops.yaml`](https://github.com/Wamae/myhomelab/blob/main/.sops.yaml)
+means each file's key is locked with ML-KEM-768, the post-quantum standard, combined with the classic X25519. An attacker
+would have to break both, so copying the files today and decrypting them with a quantum computer later doesn't work.
+The secrets themselves are encrypted with AES-256, which stays safe against quantum computers.
 
 Run these on the Mac, from the repo:
 

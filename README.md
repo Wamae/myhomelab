@@ -12,12 +12,13 @@ survive a PC dying, and message me on Telegram when something breaks.
 ![Failover](https://img.shields.io/badge/failover-under%203%20min-4cc38a?style=flat-square)
 ![Alerts](https://img.shields.io/badge/alerts-38%20%E2%86%92%20Telegram-ee6f9b?style=flat-square)
 ![Open ports](https://img.shields.io/badge/open%20ports-0-4cc38a?style=flat-square)
+[![Docs on GitBook](https://img.shields.io/badge/docs-GitBook-3884ff?style=flat-square&logo=gitbook&logoColor=white)](https://my-homelab.gitbook.io/wamae-docs/)
 
 <img src="docs/images/homelab.jpg" alt="The homelab on a desk: two HP mini PCs stacked on a tray, with the TP-Link access point on top" width="100%">
 
 <img src="docs/images/overview.svg" alt="Overview: phone and laptop reach the Raspberry Pi over Tailscale; node-02 runs the services, node-01 holds copies and takes over; alerts go to Telegram" width="100%">
 
-[📚 **Documentation**](docs/README.md) · [⚡ Power](docs/power.md) · [🚨 Alerts](docs/monitoring.md) · [🧰 Fix something](docs/operations.md) · [🗺️ Roadmap](docs/roadmap.md)
+[📚 **Documentation**](docs/README.md) · [📖 **GitBook**](https://my-homelab.gitbook.io/wamae-docs/) · [⚡ Power](docs/power.md) · [🚨 Alerts](docs/monitoring.md) · [🧰 Fix something](docs/operations.md) · [🗺️ Roadmap](docs/roadmap.md)
 
 </div>
 

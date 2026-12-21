@@ -2,6 +2,8 @@
 
 [🏠 README](https://github.com/Wamae/myhomelab/blob/main/README.md) · [📚 All docs](README.md)
 
+<img src="images/homelab.jpg" alt="The homelab on a desk: node-01 (HP ProDesk, top) and node-02 (HP EliteDesk) stacked on a tray, with the TP-Link access point on top" width="100%">
+
 ## 🖥️ The two PCs
 
 Two near-identical HP desktop minis with the same CPU, memory and disk size.

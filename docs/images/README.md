@@ -1,6 +1,6 @@
 # 🖼️ Images
 
-Animated screenshots (GIFs that scroll through each page) used in the root [`README.md`](../../README.md) and the docs pages. `overview.svg` is the drawn overview. Keep them **landscape** (about 5:2,
+A photo of the hardware and animated screenshots (GIFs that scroll through each page) used in the root [`README.md`](../../README.md) and the docs pages. `overview.svg` is the drawn overview. Keep them **landscape** (about 5:2,
 for example 1000 px wide) and under about 500 KB so the README stays fast on mobile. 📐
 
 | File | Used by | Status |
@@ -12,7 +12,7 @@ for example 1000 px wide) and under about 500 KB so the README stays fast on mob
 | `truenas.png` | TrueNAS | ⬜ Not built yet |
 | `opentofu.png` | OpenTofu | ⬜ Not built yet |
 | `topology.png` | Architecture section | ⬜ Placeholder |
-| `rack.png` | Header photo | ⬜ Placeholder: check for labels and serial numbers |
+| `homelab.jpg` | Photo of the hardware, top of the README and Hardware (1600 px, metadata stripped, no labels or serial numbers visible) | ✅ 2026-12-21 |
 
 > [!IMPORTANT]
 > Review every screenshot before committing it: no public IP, WireGuard
